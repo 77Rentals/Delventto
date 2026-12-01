@@ -159,11 +159,11 @@ test('themes: guide.js draws creatures for every motion except ninguno', functio
 
 // ---------- building file ----------
 
-test('building: delventto.json has id, places and is unconfirmed', function () {
+test('building: delventto.json has id, places and the owner confirmation', function () {
     $b = rt_building();
     eq($b['id'] ?? null, 'delventto');
-    ok(array_key_exists('confirmedBy', $b) && $b['confirmedBy'] === null, 'confirmedBy must be null');
-    ok(array_key_exists('confirmedAt', $b) && $b['confirmedAt'] === null, 'confirmedAt must be null');
+    eq($b['confirmedBy'] ?? null, 'Sebastian', 'confirmed by the owner');
+    ok(preg_match('/^\d{4}-\d{2}-\d{2}$/D', (string) ($b['confirmedAt'] ?? '')) === 1, 'confirmedAt is a date');
     $keys = ['playa-del-ritmo', 'zazue', 'pizza-el-vomito', 'centro-historico', 'quinta-san-pedro', 'harrys', 'cambiante', 'holguer', 'la-samaria', 'crepes-carulla', 'el-rodadero', 'tayrona', 'playa-blanca', 'minca', 'marina', 'museo-oro'];
     eq(array_keys($b['places']), $keys);
     foreach ($b['places'] as $k => $pl) {
@@ -656,4 +656,25 @@ test('render: no photos of another apartment, one building video, no sunset port
     ok(strpos($html, 'video_vento.mp4') === false, 'the duplicate building video is gone');
     ok(strpos($html, 'amenities-tour.mp4') !== false, 'the amenities tour stays');
     ok(strpos($html, 'amen_beach4.jpg') === false, 'the sunset photo with a person is gone');
+});
+
+// Guest-experience review of apto-301t1 (2026-12-01).
+test('render: welcome wording, tú in building copy, no dead menu link, light place photos', function () {
+    $html = rt_render(rt_fixture('613t2'));
+    ok(strpos($html, 'Te damos la bienvenida a') !== false, 'neutral welcome in the hero');
+    ok(strpos($html, 'Bienvenido a ') === false, 'no masculine "Bienvenido a"');
+    ok(strpos($html, 'Full day trips') === false, 'English says Day trips');
+    ok(strpos($html, 'estancia') === false, 'estadía, not estancia');
+    $b = json_encode(rt_building(), JSON_UNESCAPED_UNICODE);
+    ok(strpos($b, 'Agradecemos su colaboración') === false, 'building copy uses tú');
+    ok(strpos($b, 'qodeup.com/harrye039ssteakhouse') === false, 'dead Harry\'s menu link removed');
+    foreach (rt_building()['places'] as $k => $pl) {
+        $src = (string) ($pl['photo'] ?? '');
+        if (strpos($src, 'images.pexels.com') !== false) {
+            ok(strpos($src, 'w=800') !== false, "$k: Pexels photo is resized");
+        }
+        if (strpos($src, 'upload.wikimedia.org') !== false) {
+            ok(strpos($src, '/thumb/') !== false, "$k: Wikimedia photo is a thumbnail");
+        }
+    }
 });

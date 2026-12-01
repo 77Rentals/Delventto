@@ -235,7 +235,7 @@ $step = 0;
 <header class="hero">
   <div class="butterflies" id="butterflies" aria-hidden="true"></div>
   <?php if (tval($b['area'] ?? null)): ?><div class="hero-eyebrow"><?= t(tval($b['area'])) ?></div><?php endif; ?>
-  <h1><?= tx('Bienvenido a', 'Welcome to') ?> <?= title_html($name, $unit) ?><span id="hero-name"></span></h1>
+  <h1><?= tx('Te damos la bienvenida a', 'Welcome to') ?> <?= title_html($name, $unit) ?><span id="hero-name"></span></h1>
   <?php if (tval($g['tagline'] ?? null)): ?><p class="hero-sub"><?= t(tval($g['tagline'])) ?></p><?php endif; ?>
   <?php $badges = array_values(array_filter(array_map('tval', lval($g['highlights'] ?? null)))); ?>
   <?php if ($badges): ?>
@@ -463,7 +463,7 @@ $step = 0;
   </div>
   <?php endforeach; ?>
   <?php if ($dayTrips): ?>
-  <h3 class="places-subtitle"><?= tx('Excursiones de un día', 'Full day trips') ?></h3>
+  <h3 class="places-subtitle"><?= tx('Excursiones de un día', 'Day trips') ?></h3>
   <div class="cards-photo">
     <?php foreach ($dayTrips as $pl): ?><?= $placeCard('building', $pl)[1] ?>
     <?php endforeach; ?>
@@ -588,9 +588,9 @@ $step = 0;
   <div class="display"><?= tx('Que disfrutes tu estadía', 'Enjoy your stay') ?></div>
   <?php if (tval($b['footerAddress'] ?? null)): ?><p><?= t(tsub(tval($b['footerAddress']), ['unit' => $unit])) ?></p><?php endif; ?>
   <div class="foot-links">
-    <a href="#house-rules"><?= tx('Reglas de la casa', 'House Rules') ?></a>
+    <a href="#house-rules"><?= tx('Reglas de la casa', 'House rules') ?></a>
   </div>
-  <p class="foot-review"><?= t($name) ?> · <?= tx('Si disfrutaste tu estancia, una reseña 5 estrellas nos ayuda muchísimo ⭐', 'If you enjoyed your stay, a 5-star review helps us so much ⭐') ?></p>
+  <p class="foot-review"><?= t($name) ?> · <?= tx('Si disfrutaste tu estadía, una reseña 5 estrellas nos ayuda muchísimo ⭐', 'If you enjoyed your stay, a 5-star review helps us so much ⭐') ?></p>
 </footer>
 
 <?php if ($wifi !== null): ?><script src="<?= h(guide_asset('qrcode.min.js')) ?>"></script>

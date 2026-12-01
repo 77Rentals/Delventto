@@ -29,7 +29,7 @@ $short = sval($b['shortName'] ?? null);
   <canvas class="gate-fluid" id="gate-fluid" aria-hidden="true"></canvas>
   <div class="bf-enter" id="bf-enter" aria-hidden="true"></div>
   <form class="gate-card" id="gate-form" method="post" autocomplete="off">
-    <div class="gate-eyebrow"><?= tx('Bienvenido a', 'Welcome to') ?></div>
+    <div class="gate-eyebrow"><?= tx('Te damos la bienvenida', 'Welcome') ?></div>
     <h1 class="gate-title"><?= title_html($bName, $short) ?></h1>
     <p class="gate-sub"><?= tx('Ingresa el código que te enviamos para ver tu guía de bienvenida.', 'Enter the code we sent you to view your welcome guide.') ?></p>
     <input type="text" name="name" id="gate-name" class="gate-input" maxlength="60" autocomplete="off" spellcheck="false" data-es-placeholder="Tu nombre" data-en-placeholder="Your name" placeholder="Tu nombre" aria-label="Tu nombre" value="<?= h($postedName) ?>">

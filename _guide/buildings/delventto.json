@@ -1,8 +1,8 @@
 {
   "id": "delventto",
-  "confirmedBy": null,
-  "confirmedAt": null,
-  "source": "Copied from apartasuite-613t2/index.html on 2026-11-14; dashes rewritten as commas, colons or 'a'. Owner confirmation pending.",
+  "confirmedBy": "Sebastian",
+  "confirmedAt": "2026-11-14",
+  "source": "Copied from apartasuite-613t2/index.html on 2026-11-14; dashes rewritten as commas, colons or 'a'. Confirmed by the owner on 2026-11-14 (answers on airport, emergency numbers, distances and per apartment rules).",
   "name": {"es": "Edificio Delventto", "en": "Delventto Building"},
   "shortName": "Delventto",
   "area": {"es": "Cabo Tortuga · Pozos Colorados · Santa Marta", "en": "Cabo Tortuga · Pozos Colorados · Santa Marta"},
@@ -52,7 +52,7 @@
       "en": "To preserve the building facilities and comply with Delventto's regulations, please do not walk through the elevators or common areas with wet bodies or clothing, or dripping water after using the pool."
     },
     {
-      "es": "La zona de piscinas cuenta con baños, duchas y espacios adecuados para secarse y cambiarse antes de regresar al apartamento. Agradecemos su colaboración.",
+      "es": "La zona de piscinas cuenta con baños, duchas y espacios adecuados para secarse y cambiarse antes de regresar al apartamento. Gracias por tu colaboración.",
       "en": "The pool area has bathrooms, showers, and spaces to dry off and change before returning to your apartment. Thank you for your cooperation."
     }
   ],
@@ -94,7 +94,7 @@
   "places": {
     "playa-del-ritmo": {
       "group": "nearby",
-      "photo": "https://images.pexels.com/photos/18054762/pexels-photo-18054762.jpeg",
+      "photo": "https://images.pexels.com/photos/18054762/pexels-photo-18054762.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "food",
       "name": {"es": "Playa del Ritmo", "en": "Playa del Ritmo"},
       "tag": {"es": "Comida y playa", "en": "Food & beach"},
@@ -104,7 +104,7 @@
     },
     "zazue": {
       "group": "nearby",
-      "photo": "https://images.pexels.com/photos/264507/pexels-photo-264507.jpeg",
+      "photo": "https://images.pexels.com/photos/264507/pexels-photo-264507.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "food",
       "name": {"es": "C.C. Zazué", "en": "C.C. Zazué"},
       "tag": {"es": "Compras y comida", "en": "Shopping & food"},
@@ -114,7 +114,7 @@
     },
     "pizza-el-vomito": {
       "group": "nearby",
-      "photo": "https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg",
+      "photo": "https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "food",
       "name": {"es": "Pizza El Vómito", "en": "Pizza El Vómito"},
       "tag": {"es": "Leyenda local", "en": "Local legend"},
@@ -124,7 +124,7 @@
     },
     "centro-historico": {
       "group": "nearby",
-      "photo": "https://upload.wikimedia.org/wikipedia/commons/d/d8/2019_Santa_Marta_-_Casa_azul_en_el_Parque_de_Los_Novios.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/2019_Santa_Marta_-_Casa_azul_en_el_Parque_de_Los_Novios.jpg/960px-2019_Santa_Marta_-_Casa_azul_en_el_Parque_de_Los_Novios.jpg",
       "tagType": "fun",
       "name": {"es": "Centro Histórico y Parque de los Novios", "en": "Historic Center & Parque de los Novios"},
       "tag": {"es": "Cultura y vida nocturna", "en": "Culture & nightlife"},
@@ -134,7 +134,7 @@
     },
     "quinta-san-pedro": {
       "group": "nearby",
-      "photo": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Quinta_San_Pedro_de_Alejandrino_%282%29.JPG",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Quinta_San_Pedro_de_Alejandrino_%282%29.JPG/960px-Quinta_San_Pedro_de_Alejandrino_%282%29.JPG",
       "tagType": "fun",
       "name": {"es": "Quinta de San Pedro Alejandrino", "en": "Quinta de San Pedro Alejandrino"},
       "tag": {"es": "Historia", "en": "History"},
@@ -144,20 +144,19 @@
     },
     "harrys": {
       "group": "nearby",
-      "photo": "https://images.pexels.com/photos/675951/pexels-photo-675951.jpeg",
+      "photo": "https://images.pexels.com/photos/675951/pexels-photo-675951.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "food",
       "name": {"es": "Harry's Steakhouse", "en": "Harry's Steakhouse"},
       "tag": {"es": "Restaurante", "en": "Restaurant"},
       "distance": {"es": "SANTA MARTA", "en": "SANTA MARTA"},
       "text": {"es": "Cortes de carne de primera y ambiente sofisticado. Ideal para una cena especial.", "en": "Premium cuts and a sophisticated atmosphere. Perfect for a special dinner."},
       "links": [
-        {"type": "menu", "url": "https://www.qodeup.com/harrye039ssteakhouse"},
         {"type": "map", "url": "https://maps.app.goo.gl/oUi2Tstpj345js6A8"}
       ]
     },
     "cambiante": {
       "group": "nearby",
-      "photo": "https://images.pexels.com/photos/2120624/pexels-photo-2120624.jpeg",
+      "photo": "https://images.pexels.com/photos/2120624/pexels-photo-2120624.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "food",
       "name": {"es": "Cambiante", "en": "Cambiante"},
       "tag": {"es": "Restaurante", "en": "Restaurant"},
@@ -170,7 +169,7 @@
     },
     "holguer": {
       "group": "nearby",
-      "photo": "https://images.pexels.com/photos/803290/pexels-photo-803290.jpeg",
+      "photo": "https://images.pexels.com/photos/803290/pexels-photo-803290.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "food",
       "name": {"es": "Holguer Pizza", "en": "Holguer Pizza"},
       "tag": {"es": "Pizzería", "en": "Pizzeria"},
@@ -200,7 +199,7 @@
     },
     "el-rodadero": {
       "group": "nearby",
-      "photo": "https://upload.wikimedia.org/wikipedia/commons/8/84/Beach_at_El_Rodadero_Colombia_-_panoramio_-_Lorne_Kelly.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Beach_at_El_Rodadero_Colombia_-_panoramio_-_Lorne_Kelly.jpg/960px-Beach_at_El_Rodadero_Colombia_-_panoramio_-_Lorne_Kelly.jpg",
       "tagType": "fun",
       "name": {"es": "El Rodadero", "en": "El Rodadero"},
       "tag": {"es": "Playa y vida nocturna", "en": "Beach & nightlife"},
@@ -210,7 +209,7 @@
     },
     "tayrona": {
       "group": "daytrip",
-      "photo": "https://images.pexels.com/photos/12227830/pexels-photo-12227830.jpeg",
+      "photo": "https://images.pexels.com/photos/12227830/pexels-photo-12227830.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "fun",
       "name": {"es": "Parque Nacional Natural Tayrona", "en": "Parque Nacional Natural Tayrona"},
       "tag": {"es": "Naturaleza", "en": "Nature"},
@@ -220,7 +219,7 @@
     },
     "playa-blanca": {
       "group": "daytrip",
-      "photo": "https://images.pexels.com/photos/12858513/pexels-photo-12858513.jpeg",
+      "photo": "https://images.pexels.com/photos/12858513/pexels-photo-12858513.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "fun",
       "name": {"es": "Playa Blanca / Bahía Concha", "en": "Playa Blanca / Bahía Concha"},
       "tag": {"es": "Playa tranquila", "en": "Quiet beach"},
@@ -230,7 +229,7 @@
     },
     "minca": {
       "group": "daytrip",
-      "photo": "https://images.pexels.com/photos/30717831/pexels-photo-30717831.jpeg",
+      "photo": "https://images.pexels.com/photos/30717831/pexels-photo-30717831.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "fun",
       "name": {"es": "Minca", "en": "Minca"},
       "tag": {"es": "Montaña", "en": "Mountain"},
@@ -240,7 +239,7 @@
     },
     "marina": {
       "group": "daytrip",
-      "photo": "https://images.pexels.com/photos/13717490/pexels-photo-13717490.jpeg",
+      "photo": "https://images.pexels.com/photos/13717490/pexels-photo-13717490.jpeg?auto=compress&cs=tinysrgb&w=800",
       "tagType": "fun",
       "name": {"es": "Marina de Santa Marta", "en": "Santa Marta Marina"},
       "tag": {"es": "Atardecer", "en": "Sunset"},
@@ -250,7 +249,7 @@
     },
     "museo-oro": {
       "group": "daytrip",
-      "photo": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Casa_de_la_Aduana_Santa_Marta.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Casa_de_la_Aduana_Santa_Marta.jpg/960px-Casa_de_la_Aduana_Santa_Marta.jpg",
       "tagType": "fun",
       "name": {"es": "Museo del Oro Tairona", "en": "Museo del Oro Tairona"},
       "tag": {"es": "Museo", "en": "Museum"},
