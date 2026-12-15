@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Del Ventto · Información para tu guía · Yuri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --ink:#1B2A4A;
+  --ink-soft:#2C4270;
+  --bg:#FAF6EE;
+  --card:#FFFFFF;
+  --line:#E4D6BC;
+  --accent:#B97A3E;
+  --accent-soft:#F1E4CE;
+  --ok:#3B6D11;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#F3EEE2;
+    --ink-soft:#C9BFA6;
+    --bg:#161C2B;
+    --card:#1F2740;
+    --line:#33405E;
+    --accent:#D9A05B;
+    --accent-soft:#3A2E1E;
+    --ok:#9AD16A;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#F3EEE2; --ink-soft:#C9BFA6; --bg:#161C2B; --card:#1F2740; --line:#33405E; --accent:#D9A05B; --accent-soft:#3A2E1E; --ok:#9AD16A;
+}
+:root[data-theme="light"]{
+  --ink:#1B2A4A; --ink-soft:#2C4270; --bg:#FAF6EE; --card:#FFFFFF; --line:#E4D6BC; --accent:#B97A3E; --accent-soft:#F1E4CE; --ok:#3B6D11;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;
+  line-height:1.55;
+}
+.wrap{max-width:720px;margin:0 auto;padding:48px 24px 80px;}
+.eyebrow{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  font-weight:600;margin-bottom:10px;
+}
+h1{font-size:clamp(1.7rem,4vw,2.3rem);margin:0 0 8px;font-weight:400;text-wrap:balance;}
+.sub{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--ink-soft);font-size:14.5px;max-width:56ch;margin:0 0 36px;
+}
+.section{margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 20px;cursor:pointer;user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+.section-title{font-size:15.5px;font-weight:600;color:var(--ink);}
+.section-count{font-size:12px;color:var(--ink-soft);}
+.chev{transition:transform .2s;color:var(--ink-soft);font-size:13px;}
+.section.open .chev{transform:rotate(90deg);}
+.section-body{
+  max-height:0;overflow:hidden;transition:max-height .3s ease;
+  padding:0 20px;
+}
+.section.open .section-body{max-height:3000px;padding:2px 20px 20px;}
+.field{margin-bottom:16px;}
+.field:last-child{margin-bottom:0;}
+label{
+  display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;
+}
+.hint{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:12.5px;color:var(--ink-soft);opacity:.85;margin:2px 0 6px;
+}
+input[type=text],textarea{
+  width:100%;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:14.5px;padding:9px 12px;
+}
+textarea{resize:vertical;min-height:64px;}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:480px){.row2{grid-template-columns:1fr;}}
+.actions{
+  position:sticky;bottom:0;margin-top:28px;
+  background:linear-gradient(to bottom, transparent, var(--bg) 40%);
+  padding-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+button.primary{
+  background:var(--ink);color:var(--bg);border:none;border-radius:999px;
+  padding:12px 26px;font-size:14px;font-weight:600;cursor:pointer;
+}
+button.primary:active{transform:scale(.98);}
+button.secondary{
+  background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;
+  padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;
+}
+button.secondary:hover{background:var(--accent-soft);}
+button.secondary:active{transform:scale(.98);}
+.status{font-size:13px;color:var(--ok);opacity:0;transition:opacity .2s;}
+.status.show{opacity:1;}
+.progress{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:12.5px;color:var(--ink-soft);margin-left:auto;
+}
+.photo-item{
+  display:flex;align-items:center;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--line);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:14px;
+}
+.photo-item:last-child{border-bottom:none;}
+.photo-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none;}
+
+select{width:100%;font:inherit;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);}
+.notice{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;
+  border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);
+  border-radius:12px;padding:12px 16px;margin:0 0 24px;
+}
+.notice[hidden]{display:none;}
+.steps{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--ink-soft);
+  margin:-20px 0 32px;padding-left:20px;max-width:56ch;
+}
+.steps li{margin-bottom:4px;}
+.drop{
+  border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--ink-soft);
+  transition:border-color .2s,background .2s;
+}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);}
+.drop strong{display:block;color:var(--ink);font-size:15px;margin-bottom:4px;}
+.drop input{display:none;}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px;}
+.thumb{position:relative;border-radius:10px;overflow:hidden;background:var(--accent-soft);aspect-ratio:1/1;}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.thumb .tag{
+  position:absolute;left:6px;bottom:6px;right:6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:11px;font-weight:600;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:3px 6px;text-align:center;
+}
+.thumb.done .tag{background:rgba(59,109,17,.85);}
+.thumb.fail .tag{background:rgba(160,40,30,.9);}
+.photo-count{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:var(--ink-soft);margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="notice" id="preview-note" hidden>Vista previa: en esta página no se envía ni se guarda nada.</div>
+  <div class="notice" id="key-note" hidden>Para enviar el formulario y subir fotos, ábrelo desde el enlace que te enviamos por correo. Si no lo tienes, escríbenos por WhatsApp.</div>
+
+  <div class="eyebrow">Edificio Del Ventto, para Yuri</div>
+  <h1>Cuéntanos sobre tu apartamento</h1>
+  <p class="sub">Con esta información armamos tu guía de bienvenida digital, como las que ya tenemos para otros apartamentos del edificio. Las amenidades del edificio, el mapa y las recomendaciones de la zona ya están listas, solo necesitamos los detalles de tu apartamento. Llena lo que puedas: lo que escribas se guarda en este dispositivo y puedes volver después. No te preocupes por la redacción, escribe la idea con tus palabras y nosotros pulimos el texto final.</p>
+  <ol class="steps">
+    <li>Llenas este formulario y subes las fotos del apartamento.</li>
+    <li>Armamos una primera versión de tu guía y te enviamos el enlace.</li>
+    <li>La puedes ver durante 7 días sin compromiso. Si te gusta, te enviamos el valor para dejarla activa; si no, la eliminamos.</li>
+  </ol>
+
+  <div class="section open" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Anfitrión / contacto</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="field"><label>Tu nombre completo</label><input type="text" data-key="Nombre del anfitrión" placeholder="Ej. Yuri ..."></div>
+      <div class="row2">
+        <div class="field"><label>Tu WhatsApp (para que el huésped te contacte)</label><input type="text" data-key="WhatsApp del anfitrión" placeholder="+57 300 000 0000"></div>
+        <div class="field"><label>Email de contacto</label><input type="text" data-key="Email de contacto" placeholder="nombre@correo.com"></div>
+      </div>
+      <div class="field"><label>Breve bio / mensaje de bienvenida</label><div class="hint">Cuéntale al huésped quién eres: a qué te dedicas, tus hobbies, algo personal. Esto genera confianza para que reserven y para que dejen una buena reseña. No es solo un dato, es tu carta de presentación.</div><textarea data-key="Bio del anfitrión" placeholder="Ej. Soy Yuri, [a qué te dedicas]. Me encanta [tu hobby o pasión]. Disfruto recibir huéspedes en Santa Marta y que cada uno se sienta como en casa..."></textarea></div>
+      <div class="field"><label>¿Tienes coanfitrión?</label><div class="hint">Si alguien más ayuda a recibir huéspedes o responde mensajes, cuéntanos su nombre y contacto. Si no aplica, déjalo en blanco.</div><input type="text" data-key="Coanfitrión (nombre y contacto)" placeholder="Ej. Juan Pérez, +57 300 000 0000"></div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Datos del apartamento</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="field"><label>Nombre de la suite / apartamento</label><div class="hint">Así se llamará tu guía: aparece en el título, la portada y el pie de página. Ej: "Amarel Suite", "Suite Caribe Paz".</div><input type="text" data-key="Nombre de la suite" placeholder="Ej. Suite Brisa 1218"></div>
+      <div class="row2">
+        <div class="field"><label>Número de apto</label><input type="text" data-key="Número de apto" value="1218"></div>
+        <div class="field"><label>Piso</label><input type="text" data-key="Piso" value="12"></div>
+      </div>
+      <div class="field"><label>Torre</label><input type="text" data-key="Torre" value="Torre 1"></div>
+      <div class="row2">
+        <div class="field"><label>Red WiFi (SSID)</label><input type="text" data-key="Red WiFi" placeholder="Ej. Suite_1218"></div>
+        <div class="field"><label>Clave WiFi</label><input type="text" data-key="Clave WiFi" placeholder="La clave de tu WiFi"></div>
+      </div>
+      <div class="field"><label>Política de mascotas</label><div class="hint">¿Se permiten? ¿Alguna condición o costo?</div><input type="text" data-key="Política de mascotas" placeholder="Ej. Se permiten mascotas pequeñas sin costo adicional"></div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Texto de bienvenida</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="hint" style="margin-bottom:10px;">Escribe con tus palabras, sin presión. Nosotros ajustamos la redacción al final.</div>
+      <div class="field"><label>Frase corta de portada (una línea)</label><div class="hint">Aparece justo debajo del título en la portada. Corta y llamativa.</div><input type="text" data-key="Frase corta de portada" placeholder="Ej. Una suite luminosa con balcón sobre las piscinas, a pasos del Caribe."></div>
+      <div class="field"><label>2 o 3 destacados cortos para la portada</label><div class="hint">Frases muy cortas que aparecen como insignias en la portada. Sepáralas con una coma.</div><input type="text" data-key="Destacados de portada" placeholder="Ej. Balcón con vista a las piscinas, Cocina totalmente equipada"></div>
+      <div class="field"><label>Párrafo 1: describe el apartamento, el balcón o la vista y lo que lo hace especial</label><textarea data-key="Bienvenida - párrafo 1" placeholder="Ej. Un refugio frente al mar en Santa Marta..."></textarea></div>
+      <div class="field"><label>Párrafo 2: qué hacer en Santa Marta y tu mensaje de bienvenida</label><textarea data-key="Bienvenida - párrafo 2" placeholder="Ej. Deseamos que tu estadía sea inolvidable..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Check-in / Check-out</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field"><label>Hora de check-in</label><input type="text" data-key="Hora de check-in" placeholder="Ej. 3:00 PM"></div>
+        <div class="field"><label>Hora de check-out</label><input type="text" data-key="Hora de check-out" placeholder="Ej. 11:30 AM"></div>
+      </div>
+      <div class="field"><label>¿El proceso de llegada es el estándar del edificio?</label><div class="hint">Estándar: el huésped llega a recepción, presenta identificación y confirmación de reserva, y le enviamos por WhatsApp la clave digital de la cerradura. Si tu apartamento funciona diferente (llave física, portero, etc.), descríbelo aquí.</div><textarea data-key="Proceso de llegada (si es diferente)" placeholder="Ej. Es el estándar del edificio, o describe la diferencia"></textarea></div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Tu suite</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field"><label>Camas (tipo y cantidad)</label><input type="text" data-key="Camas" placeholder="Ej. 1 cama queen + sofá cama"></div>
+        <div class="field"><label>Vista o detalle principal</label><input type="text" data-key="Vista o feature" placeholder="Ej. Vista al mar o a la Sierra"></div>
+      </div>
+      <div class="field"><label>Otras comodidades destacadas</label><input type="text" data-key="Otras comodidades" placeholder="Ej. Jacuzzi, escritorio, balcón con mesa para dos"></div>
+    </div>
+  </div>
+
+  <div class="section open" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Fotos y video</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Fotos del apartamento</label>
+        <div class="hint">Sube aquí las fotos: sala, cocina, habitaciones, baños, balcón y la vista. Puedes elegir varias a la vez desde el celular o el computador. Las ajustamos de tamaño antes de enviarlas, así que suben rápido.</div>
+        <label class="drop" id="drop">
+          <strong>Toca para elegir fotos</strong>
+          o arrástralas aquí (JPG, PNG o WebP)
+          <input type="file" id="photo-input" accept="image/*" multiple>
+        </label>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="photo-count" id="photo-count"></div>
+      </div>
+      <div class="field"><label>¿Tienes un video recorrido del apartamento?</label><div class="hint">Los videos pesan mucho para este formulario. Si tienes uno, envíalo por WhatsApp al +57 350 205 3147.</div><input type="text" data-key="Video recorrido" placeholder="Ej. Sí, lo envío por WhatsApp / No, hay que grabarlo"></div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Estilo de tu guía</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="hint" style="margin-bottom:12px;">Mira cómo se ve cada combinación de colores y animación en <a href="https://delventto.cloud/temas/" target="_blank" rel="noopener" style="color:var(--accent);">delventto.cloud/temas</a> y elige la que más te guste. Si no sabes, déjalo así y te proponemos una.</div>
+      <div class="row2">
+        <div class="field"><label>Colores</label><select data-key="Paleta de colores"><option value="">Que me propongan</option><option value="caribe">Caribe: turquesa y dorado</option><option value="macondo">Macondo: morado y dorado</option><option value="arena">Arena: arena y terracota</option><option value="selva">Selva: verdes de la Sierra y dorado</option><option value="atardecer">Atardecer: coral y naranja</option><option value="coral">Coral: rosa coral y azul mar</option><option value="noche">Noche: azul noche y dorado</option><option value="cafetal">Cafetal: café y crema</option><option value="buganvilia">Buganvilia: fucsia y verde hoja</option><option value="bahia">Bahía: azul bahía y blanco</option><option value="tayrona">Tayrona: verde selva y arena</option><option value="blanco">Blanco: minimalista</option></select></div>
+        <div class="field"><label>Animación</label><select data-key="Animación"><option value="">Que me propongan</option><option value="marino">Marino: mantarrayas y peces</option><option value="tortugas">Tortugas marinas</option><option value="burbujas">Burbujas</option><option value="mariposas">Mariposas amarillas</option><option value="colibries">Colibríes</option><option value="aves">Aves en vuelo</option><option value="palmas">Hojas de palma</option><option value="flores">Pétalos de buganvilia</option><option value="luciernagas">Luciérnagas</option><option value="ninguno">Sin animación</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Reglas, comodidades y salida</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="hint" style="margin-bottom:10px;">Las reglas y horarios del edificio ya están en la guía. Aquí van solo los de tu apartamento.</div>
+      <div class="field"><label>Reglas propias del apartamento</label><div class="hint">Una por línea. Ej: no fumar adentro, máximo 4 personas.</div><textarea data-key="Reglas del apartamento" placeholder="No fumar dentro del apartamento&#10;Máximo 4 huéspedes"></textarea></div>
+      <div class="field"><label>Antes de salir (checkout)</label><div class="hint">Lo que le pides al huésped al irse. Una cosa por línea.</div><textarea data-key="Antes de salir" placeholder="Apagar el aire acondicionado&#10;Dejar la loza lavada&#10;Sacar la basura"></textarea></div>
+      <div class="field"><label>Horario de silencio</label><input type="text" data-key="Horario de silencio" placeholder="Ej. de 10:00 PM a 8:00 AM"></div>
+      <div class="field"><label>Aire acondicionado</label><div class="hint">¿Cómo se usa? ¿Hay algo que el huésped deba saber?</div><textarea data-key="Aire acondicionado" placeholder="Ej. El control está en la mesa de noche, recomendamos 23 grados"></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Agua del grifo</label><input type="text" data-key="Agua del grifo" placeholder="Ej. Es potable / Hay botellón en la cocina"></div>
+        <div class="field"><label>Café</label><input type="text" data-key="Café" placeholder="Ej. Cafetera de goteo, dejamos café de bienvenida"></div>
+      </div>
+      <div class="field"><label>Basura y reciclaje</label><input type="text" data-key="Basura y reciclaje" placeholder="Ej. El cuarto de basuras está al final del pasillo"></div>
+    </div>
+  </div>
+
+  <div class="section" data-section>
+    <div class="section-head" onclick="toggleSection(this)">
+      <span class="section-title">Otros detalles</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="section-body">
+      <div class="field"><label>Algo más que debamos saber</label><div class="hint">Instrucciones especiales, objetos frágiles o cualquier detalle que quieras en la guía.</div><textarea data-key="Otros detalles" placeholder="Escribe aquí..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="submit-btn" onclick="submitForm()">Enviar formulario</button>
+    <button class="secondary" onclick="sendWhatsApp()">Enviar por WhatsApp</button>
+    <button class="secondary" onclick="copyAll()">Copiar texto</button>
+    <span class="status" id="status">Copiado ✓</span>
+    <span class="progress" id="progress"></span>
+  </div>
+</div>
+
+<script>
+const FORM_ID='yuri-1218t1';
+const OWNER='Yuri';
+const API='/api/intake/'+FORM_ID;
+const MAX_PHOTOS=60;
+const STORE_KEY='delventto-intake-'+FORM_ID;
+const PREVIEW=window.__PREVIEW__===true||new URLSearchParams(location.search).has('preview');
+const KEY=(new URLSearchParams(location.hash.slice(1)).get('k')||'').trim();
+let uploaded=0;
+
+if(PREVIEW){document.getElementById('preview-note').hidden=false;}
+else if(!KEY){document.getElementById('key-note').hidden=false;}
+
+function toggleSection(head){
+  head.parentElement.classList.toggle('open');
+}
+function fields(){return [...document.querySelectorAll('[data-key]')];}
+function updateProgress(){
+  const inputs=fields();
+  const filled=inputs.filter(i=>i.value.trim().length>0).length;
+  document.getElementById('progress').textContent=filled+' de '+inputs.length+' campos completados';
+}
+function saveLocal(){
+  if(PREVIEW)return;
+  const data={};
+  fields().forEach(el=>{data[el.dataset.key]=el.value;});
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(data));}catch(e){}
+}
+function loadLocal(){
+  if(PREVIEW)return;
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem(STORE_KEY)||'null');}catch(e){}
+  if(!data)return;
+  fields().forEach(el=>{if(typeof data[el.dataset.key]==='string')el.value=data[el.dataset.key];});
+}
+loadLocal();
+fields().forEach(el=>el.addEventListener('input',()=>{updateProgress();saveLocal();}));
+updateProgress();
+
+function answers(){
+  const a={};
+  fields().forEach(el=>{const v=el.value.trim();if(v)a[el.dataset.key]=v;});
+  return a;
+}
+function buildText(){
+  const lines=['Del Ventto: información de '+OWNER,''];
+  Object.entries(answers()).forEach(([k,v])=>lines.push(k+': '+v));
+  lines.push('');
+  lines.push('Fotos subidas en el formulario: '+uploaded);
+  return lines.join('\n');
+}
+function flashStatus(msg){
+  const s=document.getElementById('status');
+  s.textContent=msg;
+  s.classList.add('show');
+  setTimeout(()=>s.classList.remove('show'),3200);
+}
+function copyAll(){
+  navigator.clipboard.writeText(buildText()).then(()=>flashStatus('Copiado ✓'));
+}
+function sendWhatsApp(){
+  window.open('https://wa.me/573502053147?text='+encodeURIComponent(buildText()),'_blank');
+}
+
+// ---- photos ----
+const drop=document.getElementById('drop');
+const input=document.getElementById('photo-input');
+const thumbs=document.getElementById('thumbs');
+const queue=[];
+let busy=false;
+
+function updatePhotoCount(){
+  const pending=queue.length+(busy?1:0);
+  let t=uploaded+(uploaded===1?' foto recibida':' fotos recibidas');
+  if(pending)t+=', '+pending+' subiendo...';
+  document.getElementById('photo-count').textContent=t;
+}
+updatePhotoCount();
+
+input.addEventListener('change',()=>{addFiles(input.files);input.value='';});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+
+function addFiles(list){
+  if(!PREVIEW&&!KEY){flashStatus('Abre el formulario desde el enlace que te enviamos');return;}
+  [...list].forEach(file=>{
+    if(!file.type.startsWith('image/'))return;
+    if(uploaded+queue.length+(busy?1:0)>=MAX_PHOTOS){flashStatus('Máximo '+MAX_PHOTOS+' fotos');return;}
+    const box=document.createElement('div');
+    box.className='thumb';
+    const img=document.createElement('img');
+    img.alt='';
+    img.src=URL.createObjectURL(file);
+    const tag=document.createElement('div');
+    tag.className='tag';
+    tag.textContent='En espera';
+    box.append(img,tag);
+    thumbs.append(box);
+    queue.push({file,box,tag});
+  });
+  updatePhotoCount();
+  pump();
+}
+
+async function shrink(file){
+  // Downscale to 1600 px on the long side as JPEG, under 1 MB (the server's limit per photo).
+  let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}
+  catch(e){
+    bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file);});
+  }
+  const w=bmp.width,h=bmp.height;
+  for(const [side,q] of [[1600,.82],[1600,.7],[1280,.7],[1024,.65]]){
+    const s=Math.min(1,side/Math.max(w,h));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+    if(blob&&blob.size<=1000000)return blob;
+  }
+  throw new Error('too big');
+}
+
+async function pump(){
+  if(busy)return;
+  const item=queue.shift();
+  if(!item){updatePhotoCount();return;}
+  busy=true;
+  updatePhotoCount();
+  item.tag.textContent='Subiendo...';
+  try{
+    const blob=await shrink(item.file);
+    if(PREVIEW){
+      await new Promise(r=>setTimeout(r,500));
+    } else {
+      const res=await fetch(API+'/photos',{method:'POST',headers:{'Content-Type':'image/jpeg','X-Intake-Key':KEY},body:blob});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok)throw new Error(data.error||'error');
+    }
+    uploaded++;
+    item.box.classList.add('done');
+    item.tag.textContent=PREVIEW?'Vista previa ✓':'Recibida ✓';
+  } catch(e){
+    item.box.classList.add('fail');
+    item.tag.textContent=(e&&e.message&&e.message.length<60&&e.message!=='error'&&e.message!=='too big')?e.message:'No se pudo subir';
+  }
+  busy=false;
+  updatePhotoCount();
+  pump();
+}
+
+// ---- submit ----
+const WEB3FORMS_KEY='6979f913-1573-41ce-bbdd-1df63fa27f73';
+async function submitForm(){
+  if(!PREVIEW&&!KEY){flashStatus('Abre el formulario desde el enlace que te enviamos');return;}
+  if(busy||queue.length){flashStatus('Espera a que terminen de subir las fotos');return;}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;
+  btn.textContent='Enviando...';
+  if(PREVIEW){
+    await new Promise(r=>setTimeout(r,600));
+    btn.disabled=false;
+    btn.textContent='Enviar formulario';
+    flashStatus('Vista previa: no se envió nada');
+    return;
+  }
+  let saved=false;
+  try{
+    const res=await fetch(API+'/answers',{method:'PUT',headers:{'Content-Type':'application/json','X-Intake-Key':KEY},body:JSON.stringify({answers:answers()})});
+    const data=await res.json().catch(()=>({}));
+    saved=res.ok&&data.ok;
+    if(!saved&&data.error){flashStatus(data.error);}
+  } catch(e){}
+  let mailed=false;
+  try{
+    const res=await fetch('https://api.web3forms.com/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        access_key:WEB3FORMS_KEY,
+        subject:'Del Ventto: información de '+OWNER,
+        from_name:OWNER+' (Formulario Del Ventto)',
+        email:'team@77rentals.com',
+        message:buildText(),
+      }),
+    });
+    const data=await res.json().catch(()=>({}));
+    mailed=!!data.success;
+  } catch(e){}
+  if(saved||mailed){
+    btn.disabled=false;
+    btn.textContent='Enviado ✓ (puedes enviar cambios)';
+    flashStatus('¡Gracias! Recibimos tu información.');
+  } else {
+    btn.disabled=false;
+    btn.textContent='Enviar formulario';
+    flashStatus('No se pudo enviar. Intenta otra vez o usa WhatsApp.');
+  }
+}
+</script>
+</body>
+</html>

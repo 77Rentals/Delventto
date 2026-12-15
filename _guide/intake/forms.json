@@ -1,0 +1,10 @@
+{
+  "_note": "Owner intake forms. keyHash is the SHA-256 of the random key that goes after #k= in the link sent to the owner. Never put the key itself in this repo.",
+  "forms": {
+    "yuri-1218t1": {
+      "label": "Yuri, apto 1218 torre 1",
+      "keyHash": "c356516bc9b37f35e6427b7517de0d5355ee00196cd189a4df7e09f7562bd81e",
+      "closes": "2027-01-31"
+    }
+  }
+}
