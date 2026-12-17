@@ -83,12 +83,12 @@
     {"src": "/apartasuite-613t2/amen_beach3.jpg", "caption": {"es": "Atardecer: bote", "en": "Sunset: Boat"}}
   ],
   "map": {
-    "embed": "https://www.google.com/maps?q=Edificio+Delventto,+Santa+Marta&z=15&output=embed",
+    "embed": "https://www.google.com/maps?q=11.1750873,-74.2334105&z=16&output=embed",
     "beachVideo": "/apartasuite-613t2/beach-directions.mp4",
     "links": [
       {"icon": "🍽", "label": {"es": "Playa del Ritmo", "en": "Playa del Ritmo"}, "url": "https://www.google.com/maps/dir/?api=1&origin=11.1752557,-74.2335392&destination=11.1721217,-74.2343052"},
       {"icon": "✈️", "label": {"es": "Aeropuerto Santa Marta", "en": "Santa Marta Airport"}, "url": "https://www.google.com/maps/dir/?api=1&origin=11.1752557,-74.2335392&destination=11.1178518,-74.2317948"},
-      {"icon": "🏠", "label": {"es": "Edificio Delventto", "en": "Delventto Building"}, "url": "https://www.google.com/maps?q=Edificio+Delventto,+Santa+Marta"}
+      {"icon": "🏠", "label": {"es": "Edificio Delventto", "en": "Delventto Building"}, "url": "https://www.google.com/maps/search/?api=1&query=Delventto%20Edificio&query_place_id=ChIJDa79egBZ9I4Rikqkkatrfro"}
     ]
   },
   "places": {
