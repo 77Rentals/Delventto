@@ -31,6 +31,13 @@ RewriteCond %{HTTP:Authorization} .
 RewriteRule ^api/ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule ^api/(guides|buildings|review|reviews|intake)(/.*)?$ _guide/api.php [QSA,L]
 
+# 2b. Owner-editable guides (listed in _guide/owners/owners.json, one seed file each):
+#     /api/owner/<slug>[/preview], /<slug>/ and /<slug>/editar/ go to owner.php.
+#     They come before the photo and guide rules because the owner's old static folder may still be on the server.
+RewriteRule ^api/owner/([a-z0-9-]+)(/preview)?/?$ _guide/owner.php [QSA,L]
+RewriteCond %{DOCUMENT_ROOT}/_guide/owners/$1.json -f
+RewriteRule ^([a-z0-9-]+)/(editar/?)?$ _guide/owner.php [QSA,L]
+
 # 3. Photos: /<slug>/photo/<file>, unless a real file sits at that path.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^([a-z0-9-]+)/photo/([a-z0-9.-]+)$ _guide/photo.php [QSA,L]

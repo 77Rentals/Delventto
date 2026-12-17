@@ -15,7 +15,8 @@ const GUIDE_MSG_THEME = 'Ese tema no existe';
  * Messages are short Spanish sentences the bot reads to the owner.
  * File references (photos, lock.photo, hosts.photo, ac.photos) are NOT checked here.
  */
-function validate_guide(array $g, array $building, string $slug): array
+/** $opts['minPhotos'] (default 3): owner-edited guides may start with no photos. */
+function validate_guide(array $g, array $building, string $slug, array $opts = []): array
 {
     $p = [];
 
@@ -167,7 +168,7 @@ function validate_guide(array $g, array $building, string $slug): array
     }
 
     // photos
-    guide_check_list($p, $g['photos'] ?? null, 'photos', 'las fotos', 3, 40, function ($item, $f) use (&$p) {
+    guide_check_list($p, $g['photos'] ?? null, 'photos', 'las fotos', (int) ($opts['minPhotos'] ?? 3), 40, function ($item, $f) use (&$p) {
         if (!is_array($item)) {
             guide_problem($p, $f, 'Una foto está mal escrita');
             return;

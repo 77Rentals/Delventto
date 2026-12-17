@@ -369,10 +369,18 @@ $step = 0;
 <section id="gallery">
   <span class="sec-eyebrow"><?= tx('Galería', 'Gallery') ?></span>
   <h2 class="sec-title"><?= tx('Imágenes de tu', 'Glimpses of your') ?> <em><?= tx('estadía', 'stay') ?></em></h2>
+  <?php if ($photos): ?>
   <div class="gal-grid">
     <?php foreach ($photos as $p): ?><?= $galItem($p['src'], $p['caption']) ?>
     <?php endforeach; ?>
   </div>
+  <?php else: ?>
+  <div class="gal-soon" style="margin-top:1.2rem;padding:2rem 1.5rem;border:2px dashed var(--line);border-radius:18px;background:var(--cream);text-align:center;color:var(--ink);">
+    <div style="font-size:2.2rem;line-height:1;margin-bottom:.6rem;" aria-hidden="true">📸 🎥</div>
+    <p style="font-weight:700;font-size:1.1rem;margin:0 0 .4rem;"><?= tx('Las fotos y el video del apartamento vienen en camino', 'Photos and a video of the apartment are on the way') ?></p>
+    <p style="margin:0;color:var(--muted);"><?= t(['es' => 'Muy pronto verás aquí cómo es ' . ($name['es'] ?? '') . ' por dentro.', 'en' => 'Soon you will see here what ' . ($name['en'] ?? '') . ' looks like inside.']) ?></p>
+  </div>
+  <?php endif; ?>
 </section>
 
 <!-- AMENITIES (building) -->

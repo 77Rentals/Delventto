@@ -1,0 +1,178 @@
+<?php
+declare(strict_types=1);
+
+if (!defined('OWNER_NO_MAIN')) {
+    define('OWNER_NO_MAIN', true);
+}
+require_once __DIR__ . '/../_guide/owner.php';
+
+// Owner-editable guides (/<slug>/editar/ and /api/owner/<slug>). Unit tests call owner_api()
+// directly with a test owners list and data folder; one test goes through the dev server.
+
+const OW_T_KEY = 'owner-test-key-0123456789abcdef';
+const OW_T_SLUG = 'suite-1218t1-a8a2de';
+
+/** Runs $fn($dataDir) with a test owners list (key OW_T_KEY) and an empty data folder. */
+function ow_with_env(callable $fn): void
+{
+    $base = sys_get_temp_dir() . '/owner-test-' . bin2hex(random_bytes(6));
+    mkdir($base . '/data', 0700, true);
+    file_put_contents($base . '/owners.json', json_encode(['owners' => [
+        OW_T_SLUG => ['keyHash' => hash('sha256', OW_T_KEY), 'label' => 'Prueba'],
+    ]]));
+    putenv('GUIDE_OWNERS_FILE=' . $base . '/owners.json');
+    putenv('GUIDE_DATA_DIR=' . $base . '/data');
+    try {
+        $fn($base . '/data');
+    } finally {
+        putenv('GUIDE_OWNERS_FILE');
+        putenv('GUIDE_DATA_DIR');
+        exec('rm -rf ' . escapeshellarg($base));
+    }
+}
+
+function ow_body(array $guide): string
+{
+    return (string) json_encode(['guide' => $guide]);
+}
+
+test('owner: the seed guide is valid with no photos', function () {
+    $g = owner_seed(OW_T_SLUG);
+    ok(is_array($g), 'seed missing');
+    eq(owner_validate($g, OW_T_SLUG), []);
+    eq($g['photos'], [], 'seed photos stay empty until the owner sends them');
+});
+
+test('owner: every listed owner has a seed and the repo stores only key hashes', function () {
+    $raw = (string) file_get_contents(__DIR__ . '/../_guide/owners/owners.json');
+    $data = json_decode($raw, true);
+    ok(is_array($data['owners'] ?? null) && $data['owners'] !== [], 'owners list');
+    foreach ($data['owners'] as $slug => $o) {
+        ok(is_file(__DIR__ . '/../_guide/owners/' . $slug . '.json'), "seed for $slug");
+        eq(array_keys($o), ['keyHash', 'label'], "$slug has only a hash and a label");
+        ok(preg_match('/^[0-9a-f]{64}$/D', $o['keyHash']) === 1, "$slug hash");
+    }
+});
+
+test('owner: a wrong or missing key gets 404 and changes nothing', function () {
+    ow_with_env(function ($data) {
+        foreach (['', 'wrong-key-0123456789', strtoupper(OW_T_KEY)] as $k) {
+            eq(owner_api('GET', OW_T_SLUG, false, '', $k)[0], 404, "GET with '$k'");
+            eq(owner_api('PUT', OW_T_SLUG, false, ow_body(['tagline' => ['es' => 'x']]), $k)[0], 404, "PUT with '$k'");
+        }
+        eq(owner_api('GET', 'otra-guia', false, '', OW_T_KEY)[0], 404, 'unknown slug');
+        ok(!is_dir($data . '/owners'), 'nothing written');
+    });
+});
+
+test('owner: GET returns the editable fields and the theme lists', function () {
+    ow_with_env(function () {
+        [$s, $d] = owner_api('GET', OW_T_SLUG, false, '', OW_T_KEY);
+        eq($s, 200);
+        ok(isset($d['guide']['welcome']['es']), 'welcome');
+        ok(!array_key_exists('gateCode', $d['guide']) && !array_key_exists('photos', $d['guide']) && !array_key_exists('slug', $d['guide']), 'fixed fields left out');
+        ok(in_array('tortugas', $d['motions'], true) && in_array('caribe', $d['palettes'], true), 'theme lists');
+    });
+});
+
+test('owner: preview renders the draft without saving it', function () {
+    ow_with_env(function ($data) {
+        [$s, $d] = owner_api('POST', OW_T_SLUG, true, ow_body(['welcome' => ['es' => 'Bienvenidos de prueba', 'en' => '']]), OW_T_KEY);
+        eq($s, 200);
+        ok(strpos($d['html'], 'Bienvenidos de prueba') !== false, 'draft text in preview');
+        eq($d['problems'], []);
+        ok(!is_file($data . '/owners/' . OW_T_SLUG . '/current.json'), 'preview does not save');
+    });
+});
+
+test('owner: preview escapes HTML and reports it as a problem', function () {
+    ow_with_env(function () {
+        [, $d] = owner_api('POST', OW_T_SLUG, true, ow_body(['tagline' => ['es' => '<script>alert(1)</script>']]), OW_T_KEY);
+        ok(strpos($d['html'], '<script>alert(1)</script>') === false, 'raw script not rendered');
+        ok($d['problems'] !== [], 'problem reported');
+    });
+});
+
+test('owner: save validates, publishes and keeps versions', function () {
+    ow_with_env(function ($data) {
+        [$s, $d] = owner_api('PUT', OW_T_SLUG, false, ow_body(['checkin' => '3pm']), OW_T_KEY);
+        eq($s, 422, 'bad time refused');
+        eq($d['problems'][0]['field'] ?? null, 'checkin');
+        ok(!is_file($data . '/owners/' . OW_T_SLUG . '/current.json'), 'nothing saved on a refusal');
+
+        [$s] = owner_api('PUT', OW_T_SLUG, false, ow_body([
+            'tagline' => ['es' => 'Frase nueva', 'en' => ''],
+            'wifi' => ['ssid' => 'Red1218', 'password' => 'clave12345'],
+            'hosts' => ['whatsapp' => '310 623 2711'],
+            'theme' => ['palette' => 'coral', 'motion' => 'tortugas'],
+            'slug' => 'otra', 'gateCode' => '9999', 'photos' => ['x.jpg'],
+        ]), OW_T_KEY);
+        eq($s, 200);
+        $g = owner_current(OW_T_SLUG);
+        eq($g['tagline'], ['es' => 'Frase nueva', 'en' => 'Frase nueva'], 'blank English falls back to Spanish');
+        eq($g['wifi'], ['ssid' => 'Red1218', 'password' => 'clave12345']);
+        eq($g['hosts']['whatsapp'], '+573106232711', 'Colombian mobile gets +57');
+        eq($g['theme'], ['palette' => 'coral', 'motion' => 'tortugas']);
+        eq([$g['slug'], $g['gateCode'], $g['photos']], [OW_T_SLUG, '1218', []], 'fixed fields unchanged');
+        eq(count(glob($data . '/owners/' . OW_T_SLUG . '/versions/*.json')), 1, 'one version');
+
+        owner_api('PUT', OW_T_SLUG, false, ow_body(['wifi' => ['ssid' => '', 'password' => '']]), OW_T_KEY);
+        ok(!array_key_exists('wifi', owner_current(OW_T_SLUG)), 'empty WiFi removes the section');
+        eq(count(glob($data . '/owners/' . OW_T_SLUG . '/versions/*.json')), 2, 'two versions');
+    });
+});
+
+test('owner: list fields drop empty rows and keep their limits', function () {
+    $base = owner_seed(OW_T_SLUG);
+    $g = owner_apply($base, [
+        'rules' => [['icon' => '', 'text' => ['es' => 'Regla uno']], ['icon' => '🚭', 'text' => ['es' => '  ']]],
+        'highlights' => array_fill(0, 6, ['es' => 'Algo']),
+        'places' => ['own' => [['name' => 'Donde Chucho', 'text' => ['es' => 'Pescado fresco']]]],
+    ]);
+    eq(count($g['rules']), 1);
+    eq($g['rules'][0]['icon'], '•');
+    eq(count($g['highlights']), 4);
+    eq($g['places']['own'][0]['mapsQuery'], 'Donde Chucho, Santa Marta');
+    eq(owner_validate($g, OW_T_SLUG), []);
+});
+
+test('owner: wrong method and oversized body are refused', function () {
+    ow_with_env(function () {
+        eq(owner_api('DELETE', OW_T_SLUG, false, '', OW_T_KEY)[0], 405);
+        eq(owner_api('PUT', OW_T_SLUG, false, str_repeat('a', OWNER_MAX_BODY + 1), OW_T_KEY)[0], 413);
+        eq(owner_api('PUT', OW_T_SLUG, false, 'not json', OW_T_KEY)[0], 400);
+    });
+});
+
+test('owner: the dev server routes the guide, the editor and the API', function () {
+    $base = sys_get_temp_dir() . '/owner-route-' . bin2hex(random_bytes(6));
+    mkdir($base, 0700, true);
+    file_put_contents($base . '/owners.json', json_encode(['owners' => [
+        OW_T_SLUG => ['keyHash' => hash('sha256', OW_T_KEY), 'label' => 'Prueba'],
+    ]]));
+    putenv('GUIDE_OWNERS_FILE=' . $base . '/owners.json');
+    putenv('GUIDE_BUILDINGS_DIR');
+    try {
+        at_with_server(function ($ctx) {
+            $r = at_http($ctx, 'GET', '/' . OW_T_SLUG . '/editar/');
+            eq($r['status'], 200, 'editor');
+            ok(strpos($r['raw'], 'editor.js') !== false, 'editor script');
+            eq(at_http($ctx, 'GET', '/api/owner/' . OW_T_SLUG, '', ['X-Owner-Key' => 'nope'])['status'], 404, 'bad key');
+            $r = at_http($ctx, 'GET', '/api/owner/' . OW_T_SLUG, '', ['X-Owner-Key' => OW_T_KEY]);
+            eq($r['status'], 200, 'good key');
+            ok(strpos((string) at_http($ctx, 'GET', '/otra-guia/editar/')['raw'], 'editor.js') === false, 'no editor for other slugs');
+        });
+    } finally {
+        putenv('GUIDE_OWNERS_FILE');
+        exec('rm -rf ' . escapeshellarg($base));
+    }
+});
+
+test('htaccess routes owner guides before the photo and guide rules', function () {
+    $t = htaccess_text();
+    $api = strpos($t, 'RewriteRule ^api/owner/([a-z0-9-]+)(/preview)?/?$ _guide/owner.php [QSA,L]');
+    $page = strpos($t, 'RewriteRule ^([a-z0-9-]+)/(editar/?)?$ _guide/owner.php [QSA,L]');
+    ok($api !== false && $page !== false, 'owner rules');
+    ok(strpos($t, 'RewriteCond %{DOCUMENT_ROOT}/_guide/owners/$1.json -f') !== false, 'only listed owners');
+    ok($page < strpos($t, '_guide/photo.php') && $page < strpos($t, '_guide/render.php'), 'before photo and render');
+});
