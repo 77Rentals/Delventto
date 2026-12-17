@@ -153,13 +153,12 @@ select{width:100%;font:inherit;font-family:-apple-system,BlinkMacSystemFont,'Seg
 
 <div class="wrap">
   <div class="notice" id="preview-note" hidden>Vista previa: en esta página no se envía ni se guarda nada.</div>
-  <div class="notice" id="key-note" hidden>Para enviar el formulario y subir fotos aquí, ábrelo desde el enlace que te enviamos por correo. Si no lo tienes, igual puedes subir tus fotos a la carpeta de Google Drive que está en la sección de fotos, o escribirnos por WhatsApp.</div>
 
   <div class="eyebrow">Edificio Del Ventto, para Yuri</div>
   <h1>Cuéntanos sobre tu apartamento</h1>
   <p class="sub">Con esta información armamos tu guía de bienvenida digital, como las que ya tenemos para otros apartamentos del edificio. Las amenidades del edificio, el mapa y las recomendaciones de la zona ya están listas, solo necesitamos los detalles de tu apartamento. Llena lo que puedas: lo que escribas se guarda en este dispositivo y puedes volver después. No te preocupes por la redacción, escribe la idea con tus palabras y nosotros pulimos el texto final.</p>
   <ol class="steps">
-    <li>Llenas este formulario y subes las fotos del apartamento.</li>
+    <li>Llenas este formulario y subes las fotos del apartamento a la carpeta de Google Drive.</li>
     <li>Armamos una primera versión de tu guía y te enviamos el enlace.</li>
     <li>La puedes ver durante 7 días sin compromiso. Si te gusta, te enviamos el valor para dejarla activa; si no, la eliminamos.</li>
   </ol>
@@ -249,21 +248,14 @@ select{width:100%;font:inherit;font-family:-apple-system,BlinkMacSystemFont,'Seg
     </div>
     <div class="section-body">
       <div class="field">
-        <label>Fotos del apartamento</label>
-        <div class="hint">Sube aquí las fotos: sala, cocina, habitaciones, baños, balcón y la vista. Puedes elegir varias a la vez desde el celular o el computador. Las ajustamos de tamaño antes de enviarlas, así que suben rápido.</div>
-        <label class="drop" id="drop">
-          <strong>Toca para elegir fotos</strong>
-          o arrástralas aquí (JPG, PNG o WebP)
-          <input type="file" id="photo-input" accept="image/*" multiple>
-        </label>
-        <div class="thumbs" id="thumbs"></div>
-        <div class="photo-count" id="photo-count"></div>
+        <label>Fotos y video del apartamento</label>
+        <div class="hint">Sube las fotos (sala, cocina, habitaciones, baños, balcón y la vista) y, si tienes, un video recorrido a esta carpeta de Google Drive. Puedes subir varias a la vez desde el celular o el computador.</div>
+        <a class="drop" href="https://drive.google.com/drive/folders/1b60U2Mi_W7s8VwGmndiAJidf415Vmlmi" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;">
+          <strong>Abrir la carpeta de Google Drive</strong>
+          y subir ahí tus fotos y videos
+        </a>
       </div>
-      <div class="field">
-        <label>¿Prefieres Google Drive?</label>
-        <div class="hint">También puedes subir tus fotos y videos a esta carpeta de Google Drive: <a href="https://drive.google.com/drive/folders/1b60U2Mi_W7s8VwGmndiAJidf415Vmlmi" target="_blank" rel="noopener" style="color:var(--accent);">abrir la carpeta de Drive</a>. Es útil si tienes muchas fotos o un video recorrido.</div>
-      </div>
-      <div class="field"><label>¿Tienes un video recorrido del apartamento?</label><div class="hint">Los videos pesan mucho para este formulario. Si tienes uno, súbelo a la carpeta de Drive de arriba o envíalo por WhatsApp al +57 350 205 3147.</div><input type="text" data-key="Video recorrido" placeholder="Ej. Sí, lo envío por WhatsApp / No, hay que grabarlo"></div>
+      <div class="field"><label>¿Tienes un video recorrido del apartamento?</label><div class="hint">Si tienes uno, súbelo a la carpeta de Drive de arriba o envíalo por WhatsApp al +57 350 205 3147.</div><input type="text" data-key="Video recorrido" placeholder="Ej. Sí, lo envío por WhatsApp / No, hay que grabarlo"></div>
     </div>
   </div>
 
@@ -323,14 +315,11 @@ select{width:100%;font:inherit;font-family:-apple-system,BlinkMacSystemFont,'Seg
 const FORM_ID='yuri-1218t1';
 const OWNER='Yuri';
 const API='/api/intake/'+FORM_ID;
-const MAX_PHOTOS=60;
 const STORE_KEY='delventto-intake-'+FORM_ID;
 const PREVIEW=window.__PREVIEW__===true||new URLSearchParams(location.search).has('preview');
 const KEY=(new URLSearchParams(location.hash.slice(1)).get('k')||'').trim();
-let uploaded=0;
 
 if(PREVIEW){document.getElementById('preview-note').hidden=false;}
-else if(!KEY){document.getElementById('key-note').hidden=false;}
 
 function toggleSection(head){
   head.parentElement.classList.toggle('open');
@@ -367,7 +356,7 @@ function buildText(){
   const lines=['Del Ventto: información de '+OWNER,''];
   Object.entries(answers()).forEach(([k,v])=>lines.push(k+': '+v));
   lines.push('');
-  lines.push('Fotos subidas en el formulario: '+uploaded);
+  lines.push('Fotos y videos: en la carpeta de Google Drive');
   return lines.join('\n');
 }
 function flashStatus(msg){
@@ -383,99 +372,9 @@ function sendWhatsApp(){
   window.open('https://wa.me/573502053147?text='+encodeURIComponent(buildText()),'_blank');
 }
 
-// ---- photos ----
-const drop=document.getElementById('drop');
-const input=document.getElementById('photo-input');
-const thumbs=document.getElementById('thumbs');
-const queue=[];
-let busy=false;
-
-function updatePhotoCount(){
-  const pending=queue.length+(busy?1:0);
-  let t=uploaded+(uploaded===1?' foto recibida':' fotos recibidas');
-  if(pending)t+=', '+pending+' subiendo...';
-  document.getElementById('photo-count').textContent=t;
-}
-updatePhotoCount();
-
-input.addEventListener('change',()=>{addFiles(input.files);input.value='';});
-['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
-['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
-drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-
-function addFiles(list){
-  if(!PREVIEW&&!KEY){flashStatus('Abre el formulario desde el enlace que te enviamos');return;}
-  [...list].forEach(file=>{
-    if(!file.type.startsWith('image/'))return;
-    if(uploaded+queue.length+(busy?1:0)>=MAX_PHOTOS){flashStatus('Máximo '+MAX_PHOTOS+' fotos');return;}
-    const box=document.createElement('div');
-    box.className='thumb';
-    const img=document.createElement('img');
-    img.alt='';
-    img.src=URL.createObjectURL(file);
-    const tag=document.createElement('div');
-    tag.className='tag';
-    tag.textContent='En espera';
-    box.append(img,tag);
-    thumbs.append(box);
-    queue.push({file,box,tag});
-  });
-  updatePhotoCount();
-  pump();
-}
-
-async function shrink(file){
-  // Downscale to 1600 px on the long side as JPEG, under 1 MB (the server's limit per photo).
-  let bmp;
-  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}
-  catch(e){
-    bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file);});
-  }
-  const w=bmp.width,h=bmp.height;
-  for(const [side,q] of [[1600,.82],[1600,.7],[1280,.7],[1024,.65]]){
-    const s=Math.min(1,side/Math.max(w,h));
-    const c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
-    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
-    if(blob&&blob.size<=1000000)return blob;
-  }
-  throw new Error('too big');
-}
-
-async function pump(){
-  if(busy)return;
-  const item=queue.shift();
-  if(!item){updatePhotoCount();return;}
-  busy=true;
-  updatePhotoCount();
-  item.tag.textContent='Subiendo...';
-  try{
-    const blob=await shrink(item.file);
-    if(PREVIEW){
-      await new Promise(r=>setTimeout(r,500));
-    } else {
-      const res=await fetch(API+'/photos',{method:'POST',headers:{'Content-Type':'image/jpeg','X-Intake-Key':KEY},body:blob});
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok||!data.ok)throw new Error(data.error||'error');
-    }
-    uploaded++;
-    item.box.classList.add('done');
-    item.tag.textContent=PREVIEW?'Vista previa ✓':'Recibida ✓';
-  } catch(e){
-    item.box.classList.add('fail');
-    item.tag.textContent=(e&&e.message&&e.message.length<60&&e.message!=='error'&&e.message!=='too big')?e.message:'No se pudo subir';
-  }
-  busy=false;
-  updatePhotoCount();
-  pump();
-}
-
 // ---- submit ----
 const WEB3FORMS_KEY='6979f913-1573-41ce-bbdd-1df63fa27f73';
 async function submitForm(){
-  if(!PREVIEW&&!KEY){flashStatus('Abre el formulario desde el enlace que te enviamos');return;}
-  if(busy||queue.length){flashStatus('Espera a que terminen de subir las fotos');return;}
   const btn=document.getElementById('submit-btn');
   btn.disabled=true;
   btn.textContent='Enviando...';
@@ -487,7 +386,7 @@ async function submitForm(){
     return;
   }
   let saved=false;
-  try{
+  if(KEY)try{
     const res=await fetch(API+'/answers',{method:'PUT',headers:{'Content-Type':'application/json','X-Intake-Key':KEY},body:JSON.stringify({answers:answers()})});
     const data=await res.json().catch(()=>({}));
     saved=res.ok&&data.ok;
