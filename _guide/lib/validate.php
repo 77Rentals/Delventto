@@ -141,7 +141,8 @@ function validate_guide(array $g, array $building, string $slug): array
         guide_problem($p, 'places', 'Faltan los lugares recomendados');
     } else {
         $keys = array_map('strval', array_keys(is_array($building['places'] ?? null) ? $building['places'] : []));
-        $sel = $pl['building'] ?? null;
+        // No places.building key means "every building place" (see template.php).
+        $sel = array_key_exists('building', $pl) ? $pl['building'] : [];
         if (!guide_is_list($sel)) {
             guide_problem($p, 'places.building', 'Faltan los lugares del edificio que quieres incluir');
         } else {

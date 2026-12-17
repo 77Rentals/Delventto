@@ -72,9 +72,15 @@ if ($beforeLeaving === []) {
 
 // Places: the building cards the guide picked, in the guide's order, then the owner's
 // own recommendations; day trips go under their own subtitle as in 613T2.
+// A guide that doesn't say which building places it wants (no places.building key)
+// gets every building place, in the building file's order: the full list is the
+// default for new owner guides. An explicit empty list still means none.
 $bPlaces = is_array($b['places'] ?? null) ? $b['places'] : [];
 $nearby = $dayTrips = [];
-foreach (lval($g['places']['building'] ?? null) as $key) {
+$pickedPlaces = is_array($g['places'] ?? null) && array_key_exists('building', $g['places'])
+    ? lval($g['places']['building'])
+    : array_map('strval', array_keys($bPlaces));
+foreach ($pickedPlaces as $key) {
     $pl = is_string($key) ? ($bPlaces[$key] ?? null) : null;
     if (!is_array($pl) || tval($pl['name'] ?? null) === null) {
         continue;

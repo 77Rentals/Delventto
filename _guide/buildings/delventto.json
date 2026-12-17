@@ -167,6 +167,24 @@
         {"type": "map", "url": "https://maps.app.goo.gl/1vAeazmEDfQ7PWwy5"}
       ]
     },
+    "burukuka": {
+      "group": "nearby",
+      "tagType": "fun",
+      "name": {"es": "Burukuka", "en": "Burukuka"},
+      "tag": {"es": "Bar y atardecer", "en": "Bar & sunset"},
+      "distance": {"es": "RESTAURANTE · BAR · ATARDECER", "en": "RESTAURANT · BAR · SUNSET SPOT"},
+      "text": {"es": "El lugar perfecto para ver el atardecer en Santa Marta con buenas bebidas y ambiente relajado frente al mar.", "en": "The perfect spot to watch the Santa Marta sunset with great drinks and a relaxed vibe by the sea."},
+      "links": [{"type": "map", "url": "https://maps.app.goo.gl/m9KRTsJtyniCtJ5A7"}]
+    },
+    "brot": {
+      "group": "nearby",
+      "tagType": "fun",
+      "name": {"es": "Brot", "en": "Brot"},
+      "tag": {"es": "Café y libros", "en": "Café & books"},
+      "distance": {"es": "CAFÉ · PANADERÍA · LIBRERÍA", "en": "CAFÉ · BAKERY · BOOKSTORE"},
+      "text": {"es": "Un café con mucha personalidad: pan artesanal, buen café y libros que puedes comprar o intercambiar por los tuyos. Perfecto para una mañana tranquila.", "en": "A café with loads of character: artisan bread, great coffee, and books you can buy or trade for your own. Perfect for a slow morning."},
+      "links": [{"type": "map", "url": "https://maps.app.goo.gl/V8zNMRbCWC8YBwS67"}]
+    },
     "holguer": {
       "group": "nearby",
       "photo": "https://images.pexels.com/photos/803290/pexels-photo-803290.jpeg?auto=compress&cs=tinysrgb&w=800",
@@ -226,6 +244,15 @@
       "distance": {"es": "~15-25 MIN EN CARRO O LANCHA", "en": "~15-25 MIN BY CAR OR BOAT"},
       "text": {"es": "Una alternativa más tranquila y menos concurrida que las playas del centro, con aguas cristalinas ideales para relajarte todo el día.", "en": "A calmer, less crowded alternative to the city beaches, with crystal-clear waters ideal for relaxing all day."},
       "links": [{"type": "map", "url": "https://www.google.com/maps/search/?api=1&query=Bah%C3%ADa%20Concha%2C%20Santa%20Marta"}]
+    },
+    "taganga": {
+      "group": "daytrip",
+      "tagType": "fun",
+      "name": {"es": "Taganga y Playa Grande", "en": "Taganga & Playa Grande"},
+      "tag": {"es": "Pueblo de pescadores", "en": "Fishing village"},
+      "distance": {"es": "NORTE DE SANTA MARTA · LANCHA A PLAYA GRANDE", "en": "NORTH OF SANTA MARTA · BOAT TO PLAYA GRANDE"},
+      "text": {"es": "Pueblo de pescadores con bahía propia. Desde su playa salen lanchas a Playa Grande, buena para nadar y hacer snorkel, y es punto de partida para bucear.", "en": "A fishing village on its own bay. Boats leave from its beach to Playa Grande, good for swimming and snorkeling, and it is a starting point for diving."},
+      "links": [{"type": "map", "url": "https://www.google.com/maps/search/?api=1&query=Taganga%2C%20Santa%20Marta"}]
     },
     "minca": {
       "group": "daytrip",
