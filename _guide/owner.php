@@ -8,6 +8,7 @@ declare(strict_types=1);
 //   GET  /api/owner/<slug>           the editable fields          } header X-Owner-Key
 //   POST /api/owner/<slug>/preview   {html, problems} for a draft  }
 //   PUT  /api/owner/<slug>           validate and publish          }
+//   POST /api/owner/<slug>/photo     {type, data: base64} -> {file} }  (stored, not yet in the guide)
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -31,9 +32,11 @@ function owner_main(): void
     $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     try {
-        if (preg_match('#^/api/owner/([a-z0-9-]+)(/preview)?/?$#D', $path, $m) === 1) {
-            $body = $method === 'GET' ? '' : (string) file_get_contents('php://input', false, null, 0, OWNER_MAX_BODY + 1);
-            [$status, $data] = owner_api($method, $m[1], ($m[2] ?? '') !== '', $body, owner_header_key());
+        if (preg_match('#^/api/owner/([a-z0-9-]+)(?:/(preview|photo))?/?$#D', $path, $m) === 1) {
+            $action = $m[2] ?? '';
+            $limit = $action === 'photo' ? OWNER_PHOTO_MAX_BODY : OWNER_MAX_BODY;
+            $body = $method === 'GET' ? '' : (string) file_get_contents('php://input', false, null, 0, $limit + 1);
+            [$status, $data] = owner_api($method, $m[1], $action, $body, owner_header_key());
             owner_json($status, $data);
             return;
         }
@@ -111,8 +114,11 @@ function owner_gate(string $slug, array $g, array $b, string $method): bool
  * The owner API, without HTTP, so tests can call it.
  * Returns [status, data]. A wrong or missing key gets 404, the same as an unknown slug.
  */
-function owner_api(string $method, string $slug, bool $preview, string $body, string $key): array
+function owner_api(string $method, string $slug, bool|string $action, string $body, string $key): array
 {
+    // $action: '' (or false), 'preview' (or true), 'photo'.
+    $action = $action === true ? 'preview' : ($action === false ? '' : $action);
+    $preview = $action === 'preview';
     $entry = slug_valid($slug) ? owner_entry($slug) : null;
     if ($entry === null || !owner_key_ok($entry, $key)) {
         return [404, ['ok' => false, 'error' => 'Este enlace no es válido.']];
@@ -126,6 +132,18 @@ function owner_api(string $method, string $slug, bool $preview, string $body, st
         throw new RuntimeException('Unknown building for owner guide ' . $slug);
     }
 
+    if ($action === 'photo') {
+        if ($method !== 'POST') {
+            return [405, ['ok' => false, 'error' => 'Método no permitido']];
+        }
+        if (strlen($body) > OWNER_PHOTO_MAX_BODY) {
+            return [413, ['ok' => false, 'error' => 'Esa foto es muy pesada. Intenta con una más liviana.']];
+        }
+        return owner_add_photo($slug, $body);
+    }
+    if ($action !== '' && !$preview) {
+        return [404, ['ok' => false, 'error' => 'Este enlace no es válido.']];
+    }
     if ($method === 'GET' && !$preview) {
         return [200, [
             'ok' => true,
@@ -145,7 +163,7 @@ function owner_api(string $method, string $slug, bool $preview, string $body, st
     if (!is_array($in) || !is_array($in['guide'] ?? null)) {
         return [400, ['ok' => false, 'error' => 'No entendimos los cambios. Recarga la página e intenta otra vez.']];
     }
-    $g = owner_apply($current, $in['guide']);
+    $g = owner_apply($current, $in['guide'], owner_photo_checker($slug, $current));
     $problems = owner_validate($g, $slug);
 
     if ($preview) {

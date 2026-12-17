@@ -31,6 +31,13 @@ function ow_with_env(callable $fn): void
     }
 }
 
+/** An upload request body with a real JPEG from the repo. */
+function ow_photo_body(): string
+{
+    $b = (string) file_get_contents(__DIR__ . '/../apartasuite-613t2/photo/breakers-v3.jpg');
+    return (string) json_encode(['type' => 'image/jpeg', 'data' => base64_encode($b)]);
+}
+
 function ow_body(array $guide): string
 {
     return (string) json_encode(['guide' => $guide]);
@@ -70,7 +77,8 @@ test('owner: GET returns the editable fields and the theme lists', function () {
         [$s, $d] = owner_api('GET', OW_T_SLUG, false, '', OW_T_KEY);
         eq($s, 200);
         ok(isset($d['guide']['welcome']['es']), 'welcome');
-        ok(!array_key_exists('gateCode', $d['guide']) && !array_key_exists('photos', $d['guide']) && !array_key_exists('slug', $d['guide']), 'fixed fields left out');
+        ok(!array_key_exists('gateCode', $d['guide']) && !array_key_exists('slug', $d['guide']), 'fixed fields left out');
+        ok(array_key_exists('photos', $d['guide']), 'gallery photos are editable');
         ok(in_array('tortugas', $d['motions'], true) && in_array('caribe', $d['palettes'], true), 'theme lists');
     });
 });
@@ -161,6 +169,15 @@ test('owner: the dev server routes the guide, the editor and the API', function 
             $r = at_http($ctx, 'GET', '/api/owner/' . OW_T_SLUG, '', ['X-Owner-Key' => OW_T_KEY]);
             eq($r['status'], 200, 'good key');
             ok(strpos((string) at_http($ctx, 'GET', '/otra-guia/editar/')['raw'], 'editor.js') === false, 'no editor for other slugs');
+            $up = at_http($ctx, 'POST', '/api/owner/' . OW_T_SLUG . '/photo', ow_photo_body(), ['X-Owner-Key' => OW_T_KEY, 'Content-Type' => 'application/json']);
+            eq($up['status'], 200, 'photo upload');
+            $file = (string) (json_decode((string) $up['raw'], true)['file'] ?? '');
+            ok(preg_match(OWNER_UPLOAD_RE, $file) === 1, 'random name');
+            $img = at_http($ctx, 'GET', '/' . OW_T_SLUG . '/photo/' . $file);
+            eq($img['status'], 200, 'uploaded photo is served');
+            ok(strncmp((string) $img['raw'], "\xFF\xD8", 2) === 0, 'jpeg bytes');
+            eq(at_http($ctx, 'GET', '/' . OW_T_SLUG . '/photo/u-0000000000000000.jpg')['status'], 404, 'unknown upload');
+            eq(at_http($ctx, 'POST', '/api/owner/' . OW_T_SLUG . '/photo', ow_photo_body(), ['X-Owner-Key' => 'nope', 'Content-Type' => 'application/json'])['status'], 404, 'upload needs the key');
         });
     } finally {
         putenv('GUIDE_OWNERS_FILE');
@@ -170,7 +187,7 @@ test('owner: the dev server routes the guide, the editor and the API', function 
 
 test('htaccess routes owner guides before the photo and guide rules', function () {
     $t = htaccess_text();
-    $api = strpos($t, 'RewriteRule ^api/owner/([a-z0-9-]+)(/preview)?/?$ _guide/owner.php [QSA,L]');
+    $api = strpos($t, 'RewriteRule ^api/owner/([a-z0-9-]+)(/preview|/photo)?/?$ _guide/owner.php [QSA,L]');
     $page = strpos($t, 'RewriteRule ^([a-z0-9-]+)/(editar/?)?$ _guide/owner.php [QSA,L]');
     ok($api !== false && $page !== false, 'owner rules');
     ok(strpos($t, 'RewriteCond %{DOCUMENT_ROOT}/_guide/owners/$1.json -f') !== false, 'only listed owners');
@@ -236,4 +253,58 @@ test('owner: the host WhatsApp may be empty, but a wrong number is still a probl
     eq(owner_validate($g, OW_T_SLUG), []);
     $g['hosts']['whatsapp'] = '+12';
     ok(in_array('hosts.whatsapp', array_column(owner_validate($g, OW_T_SLUG), 'field'), true), 'bad number');
+});
+
+test('owner: a photo upload is stored under a random name and needs the key', function () {
+    ow_with_env(function ($data) {
+        [$s, $d] = owner_api('POST', OW_T_SLUG, 'photo', ow_photo_body(), OW_T_KEY);
+        eq($s, 200, 'upload');
+        ok(preg_match(OWNER_UPLOAD_RE, $d['file']) === 1, 'name ' . $d['file']);
+        ok(is_file($data . '/owners/' . OW_T_SLUG . '/photos/' . $d['file']), 'stored next to the saves');
+        eq(owner_upload_path(OW_T_SLUG, $d['file']) !== null, true);
+        eq(owner_api('POST', OW_T_SLUG, 'photo', ow_photo_body(), 'wrong')[0], 404, 'wrong key');
+        eq(owner_api('GET', OW_T_SLUG, 'photo', '', OW_T_KEY)[0], 405, 'GET');
+        eq(owner_api('POST', OW_T_SLUG, 'photo', json_encode(['type' => 'image/jpeg', 'data' => base64_encode('hola')]), OW_T_KEY)[0], 400, 'not a photo');
+        eq(owner_api('POST', OW_T_SLUG, 'photo', json_encode(['type' => 'image/gif', 'data' => base64_encode('GIF89a')]), OW_T_KEY)[0], 415, 'gif');
+        eq(owner_api('POST', OW_T_SLUG, 'photo', '{}', OW_T_KEY)[0], 400, 'empty');
+        eq(owner_api('POST', OW_T_SLUG, 'photo', str_repeat('a', OWNER_PHOTO_MAX_BODY + 1), OW_T_KEY)[0], 413, 'too big');
+        eq(owner_upload_path(OW_T_SLUG, '../owners.json'), null, 'no paths');
+    });
+});
+
+test('owner: saved photos must be uploads or the guide\'s own files', function () {
+    ow_with_env(function ($data) {
+        $f = owner_api('POST', OW_T_SLUG, 'photo', ow_photo_body(), OW_T_KEY)[1]['file'];
+        [$s] = owner_api('PUT', OW_T_SLUG, false, ow_body([
+            'photos' => [
+                ['file' => $f, 'caption' => ['es' => 'Sala', 'en' => '']],
+                ['file' => 'u-ffffffffffffffff.jpg', 'caption' => ['es' => 'No existe', 'en' => '']],
+                ['file' => '../secreto.jpg', 'caption' => ['es' => 'Ruta', 'en' => '']],
+            ],
+            'ac' => ['steps' => [['t' => ['es' => 'Enciende el aire', 'en' => '']]], 'photos' => [$f, 'otra.jpg']],
+            'lock' => ['steps' => [['text' => ['es' => 'Ve a recepción', 'en' => '']]], 'photo' => $f],
+            'hosts' => ['photo' => $f],
+        ]), OW_T_KEY);
+        eq($s, 200, 'saved');
+        $g = owner_current(OW_T_SLUG);
+        eq($g['photos'], [['file' => $f, 'caption' => ['es' => 'Sala', 'en' => 'Sala']]], 'only real photos');
+        eq($g['ac']['photos'], [$f]);
+        eq($g['lock']['photo'], $f);
+        eq($g['hosts']['photo'], $f);
+        owner_api('PUT', OW_T_SLUG, false, ow_body(['photos' => [], 'lock' => ['steps' => [['text' => ['es' => 'Ve a recepción']]], 'photo' => ''], 'hosts' => ['photo' => '']]), OW_T_KEY);
+        $g = owner_current(OW_T_SLUG);
+        eq($g['photos'], [], 'gallery emptied');
+        ok(!isset($g['lock']['photo']) && !isset($g['hosts']['photo']), 'photos removed');
+        ok(is_file($data . '/owners/' . OW_T_SLUG . '/photos/' . $f), 'the file stays for older versions');
+    });
+});
+
+test('owner: 613T2 round trip with its photos gives the same guide', function () {
+    $base = owner_seed('apartasuite-613t2');
+    $same = owner_editable($base);
+    $same['ac']['steps'] = array_map(fn ($s) => ['t' => $s], $same['ac']['steps']);
+    eq(owner_apply($base, $same, owner_photo_checker('apartasuite-613t2', $base)), $base);
+    $moved = $same;
+    $moved['ac']['photos'] = array_reverse($same['ac']['photos']);
+    eq(owner_apply($base, $moved, owner_photo_checker('apartasuite-613t2', $base))['ac']['photos'], ['energy-guide-v3.jpg', 'breakers-v3.jpg'], 'reorder');
 });

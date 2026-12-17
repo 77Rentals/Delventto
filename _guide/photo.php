@@ -14,6 +14,7 @@ require_once __DIR__ . '/lib/config.php';
 require_once __DIR__ . '/lib/slug.php';
 require_once __DIR__ . '/lib/auth.php';
 require_once __DIR__ . '/lib/store.php';
+require_once __DIR__ . '/lib/owner.php';
 
 const PHOTO_TYPES = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
 
@@ -25,12 +26,24 @@ function photo_main(): void
     header('X-Content-Type-Options: nosniff');
 
     $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];
-    if (preg_match('#^/([a-z0-9-]+)/photo/([a-z0-9.-]+)$#D', $path, $m) !== 1 || !slug_valid($m[1]) || slug_reserved($m[1])) {
+    if (preg_match('#^/([a-z0-9-]+)/photo/([a-z0-9.-]+)$#D', $path, $m) !== 1 || !slug_valid($m[1])) {
         photo_status(404);
         return;
     }
     [, $slug, $file] = $m;
     try {
+        if (owner_entry($slug) !== null) {
+            // Owner-editable guide (it has a real folder in the webroot, so it counts as
+            // reserved below): only photos the owner uploaded come here, since its static photo
+            // folder is served by Apache. Random names, no code gate, like that static folder,
+            // so the editor's preview shows a new photo before it is saved.
+            photo_send(owner_upload_path($slug, $file), $file);
+            return;
+        }
+        if (slug_reserved($slug)) {
+            photo_status(404);
+            return;
+        }
         if (!gate_passed(guide_secret(), $slug, $_COOKIE)) {
             photo_status(403);
             return;
@@ -38,24 +51,28 @@ function photo_main(): void
         $st = store_get($slug);
         $guide = ($_GET['preview'] ?? null) === '1' ? $st['draft'] : $st['published'];
         $used = is_array($guide) && in_array($file, array_column(guide_photo_refs($guide), 1), true);
-        $full = $used ? store_photo_path($slug, $file) : null;
-        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-        if ($full === null || !isset(PHOTO_TYPES[$ext])) {
-            photo_status(404);
-            return;
-        }
-        $size = filesize($full);
-        header('Content-Type: ' . PHOTO_TYPES[$ext]);
-        header('Cache-Control: private, max-age=86400');
-        if ($size !== false) {
-            header('Content-Length: ' . $size);
-        }
-        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'HEAD') {
-            readfile($full);
-        }
+        photo_send($used ? store_photo_path($slug, $file) : null, $file);
     } catch (Throwable $e) {
         error_log('guide photo: ' . get_class($e) . ': ' . $e->getMessage());
         photo_status(500);
+    }
+}
+
+function photo_send(?string $full, string $file): void
+{
+    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+    if ($full === null || !isset(PHOTO_TYPES[$ext])) {
+        photo_status(404);
+        return;
+    }
+    $size = filesize($full);
+    header('Content-Type: ' . PHOTO_TYPES[$ext]);
+    header('Cache-Control: private, max-age=86400');
+    if ($size !== false) {
+        header('Content-Length: ' . $size);
+    }
+    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'HEAD') {
+        readfile($full);
     }
 }
 
