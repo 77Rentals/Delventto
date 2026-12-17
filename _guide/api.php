@@ -22,11 +22,14 @@ require_once __DIR__ . '/lib/validate.php';
 require_once __DIR__ . '/lib/photos.php';
 require_once __DIR__ . '/lib/store.php';
 require_once __DIR__ . '/lib/building.php';
+require_once __DIR__ . '/lib/intake.php';
 
 const API_PREFIX = '/api/guides/';
 const API_BUILDINGS_PREFIX = '/api/buildings/';
 const API_REVIEW_PREFIX = '/api/review/';
 const API_REVIEWS_PATH = '/api/reviews';
+const API_INTAKE_PREFIX = '/api/intake/';
+const API_INTAKE_ANSWERS_MAX_BYTES = 256 * 1024;
 const API_REVIEW_SUMMARY_MAX = 600;
 const API_REVIEW_FINDINGS_MAX = 20;
 const API_REVIEW_FINDING_MAX = 400;
@@ -67,6 +70,9 @@ function api_main(): void
 /** Returns [status, data] or [status, data, extraHeaders]. */
 function api_handle(string $method, string $path): array
 {
+    if (strncmp($path, API_INTAKE_PREFIX, strlen(API_INTAKE_PREFIX)) === 0) {
+        return api_intake($method, explode('/', substr($path, strlen(API_INTAKE_PREFIX))));
+    }
     $isBuilding = strncmp($path, API_BUILDINGS_PREFIX, strlen(API_BUILDINGS_PREFIX)) === 0;
     $isReview = strncmp($path, API_REVIEW_PREFIX, strlen(API_REVIEW_PREFIX)) === 0;
     $isReviews = $path === API_REVIEWS_PATH;
@@ -427,6 +433,98 @@ function api_rollback(string $slug, string $body): array
     return [200, ['ok' => true, 'url' => api_guide_url($slug), 'version' => $id]];
 }
 
+// ---- owner intake (the per-owner form pages) ----
+
+/**
+ * Owner intake routes. The form page sends the key from its link in X-Intake-Key:
+ *   PUT  /api/intake/{form}/answers   {"answers": {"Pregunta": "respuesta", ...}}
+ *   POST /api/intake/{form}/photos    one photo as the raw body (image/jpeg, png or webp, up to 1 MB)
+ * The team reads with the review token (Authorization: Bearer):
+ *   GET  /api/intake/{form}                 latest answers and the photo list
+ *   GET  /api/intake/{form}/photos/{file}   one photo
+ * Unknown forms answer 404; a form past its closing date answers 410 to the owner routes.
+ */
+function api_intake(string $method, array $parts): array
+{
+    $id = $parts[0] ?? '';
+    $form = preg_match(INTAKE_FORM_RE, $id) === 1 ? intake_form($id) : null;
+    if ($form === null || count($parts) > 3) {
+        return [404, api_error('No existe ese formulario')];
+    }
+    $action = $parts[1] ?? '';
+    $headers = api_headers();
+
+    if ($method === 'GET') {
+        $token = guide_review_token();
+        if ($token === null) {
+            return [404, api_error('No existe')];
+        }
+        if (!api_bearer_ok($token, $headers)) {
+            return [401, api_error('Token inválido')];
+        }
+        if ($action === '' && count($parts) === 1) {
+            $data = intake_get($id);
+            return [200, ['ok' => true, 'form' => $id, 'label' => $form['label'], 'closes' => $form['closes']] + $data];
+        }
+        if ($action === 'photos' && count($parts) === 3) {
+            $file = intake_photo_path($id, $parts[2]);
+            if ($file === null) {
+                return [404, api_error('No existe esa foto')];
+            }
+            return [200, ['__file' => $file]];
+        }
+        return [404, api_error('No existe')];
+    }
+
+    $routes = ['answers' => 'PUT', 'photos' => 'POST'];
+    if (count($parts) !== 2 || !isset($routes[$action])) {
+        return [404, api_error('No existe')];
+    }
+    if ($method !== $routes[$action]) {
+        return [405, api_error('Método no permitido'), ['Allow' => $routes[$action]]];
+    }
+    $key = (string) ($headers['x-intake-key'] ?? '');
+    if (!intake_key_ok($form, $key)) {
+        return [401, api_error('El enlace del formulario no es válido. Ábrelo otra vez desde el mensaje que te enviamos.')];
+    }
+    if (!intake_open($form)) {
+        return [410, api_error('Este formulario ya cerró. Escríbenos por WhatsApp y te ayudamos.')];
+    }
+
+    $limit = $action === 'photos' ? PHOTO_PART_MAX_BYTES : API_INTAKE_ANSWERS_MAX_BYTES;
+    $declared = (string) ($_SERVER['CONTENT_LENGTH'] ?? '');
+    if ($declared !== '' && (!ctype_digit($declared) || (int) $declared > $limit)) {
+        return [413, api_error($action === 'photos' ? 'Esa foto es demasiado grande, intenta con otra' : 'El contenido es demasiado grande')];
+    }
+    $body = file_get_contents('php://input', false, null, 0, $limit + 1);
+    $body = $body === false ? '' : $body;
+    if (strlen($body) > $limit) {
+        return [413, api_error('El contenido es demasiado grande')];
+    }
+
+    if ($action === 'answers') {
+        $req = api_decode_object($body);
+        $answers = $req['answers'] ?? null;
+        $problem = $req === null ? 'Manda un JSON con answers' : intake_answers_problem($answers);
+        if ($problem !== null) {
+            return [400, api_error($problem)];
+        }
+        $saved = intake_save_answers($id, $answers);
+        return [200, ['ok' => true, 'saved' => $saved]];
+    }
+
+    $type = api_content_type($headers);
+    if (!in_array($type, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        return [415, api_error('Manda la foto como JPG, PNG o WebP')];
+    }
+    $photo = photo_accept($body, $type);
+    if (!$photo['ok']) {
+        return [400, api_error($photo['message'])];
+    }
+    [$file, $count] = intake_add_photo($id, $photo['bytes'], $photo['ext']);
+    return [200, ['ok' => true, 'file' => $file, 'count' => $count, 'max' => INTAKE_MAX_PHOTOS]];
+}
+
 // ---- helpers ----
 
 function api_building_for(array $g): array
@@ -482,6 +580,15 @@ function api_send(int $status, array $data, array $extra = []): void
         ob_end_clean();
     }
     http_response_code($status);
+    if (isset($data['__file']) && is_string($data['__file'])) {
+        $ext = strtolower(pathinfo($data['__file'], PATHINFO_EXTENSION));
+        header('Content-Type: ' . (['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][$ext] ?? 'application/octet-stream'));
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        header('X-Content-Type-Options: nosniff');
+        readfile($data['__file']);
+        return;
+    }
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex');
