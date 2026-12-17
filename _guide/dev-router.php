@@ -20,7 +20,7 @@ if (preg_match('#^/api/(guides|buildings|review|reviews|intake)(/|$)#', $path) =
     return true;
 }
 
-if (preg_match('#^/api/owner/[a-z0-9-]+(/preview)?/?$#D', $path) === 1) {
+if (preg_match('#^/api/owner/[a-z0-9-]+(/preview|/photo)?/?$#D', $path) === 1) {
     return dev_route(__DIR__ . '/owner.php');
 }
 

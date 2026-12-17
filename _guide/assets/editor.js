@@ -175,6 +175,169 @@
     return s;
   }
 
+  /* ───── photos ───── */
+  /* Photos are shrunk in the browser (longest side 1600 px, JPEG) and sent as base64 JSON.
+     The server strips metadata and stores them under a random name; the guide only changes
+     when the owner saves. */
+  function photoSrc(file) { return '/' + slug + '/photo/' + encodeURIComponent(file); }
+
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var tries = [[1600, 0.85], [1600, 0.72], [1280, 0.7], [1024, 0.65]];
+        (function next(i) {
+          var side = tries[i][0];
+          var scale = Math.min(1, side / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (blob) {
+            if (!blob) { reject(new Error('blob')); return; }
+            if (blob.size > 1200 * 1024 && i + 1 < tries.length) { next(i + 1); return; }
+            resolve(blob);
+          }, 'image/jpeg', tries[i][1]);
+        })(0);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function uploadPhoto(file) {
+    setState('Subiendo foto…', '');
+    return shrink(file).then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
+        r.onerror = function () { reject(new Error('read')); };
+        r.readAsDataURL(blob);
+      });
+    }, function () {
+      throw new Error('Esa foto no se pudo abrir. Prueba con otra (JPG o PNG).');
+    }).then(function (data) {
+      return request('POST', api + '/photo', { type: 'image/jpeg', data: data });
+    }).then(function (res) {
+      if (!res.ok || !res.file) { throw new Error(res.error || 'No se pudo subir la foto.'); }
+      return res.file;
+    }).catch(function (e) {
+      var msg = (e && e.message && e.message.length > 12) ? e.message : 'No se pudo subir la foto. Revisa tu internet e intenta otra vez.';
+      setState(msg, 'error');
+      throw e;
+    });
+  }
+
+  /* Opens the phone's or computer's photo picker; onFiles gets the chosen files. */
+  function pickFiles(multiple, onFiles) {
+    var input = el('input', { type: 'file', accept: 'image/*' });
+    if (multiple) { input.setAttribute('multiple', ''); }
+    input.style.display = 'none';
+    input.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(input.files || []);
+      input.remove();
+      if (files.length) { onFiles(files); }
+    });
+    document.body.appendChild(input);
+    input.click();
+  }
+
+  function thumb(file) {
+    var box = el('div', { class: 'ed-thumb' });
+    if (file) {
+      box.appendChild(el('img', { src: photoSrc(file), alt: '', loading: 'lazy' }));
+    } else {
+      box.classList.add('is-empty');
+      box.appendChild(el('span', { text: 'Sin foto' }));
+    }
+    return box;
+  }
+
+  /* One photo (lock, hosts): thumbnail, Cambiar and Quitar. */
+  function photoOne(label, help, getF, setF) {
+    var wrap = el('div', { class: 'ed-field ed-photo-one' });
+    function draw() {
+      wrap.textContent = '';
+      wrap.appendChild(el('label', { class: 'ed-label', text: label }));
+      if (help) { wrap.appendChild(el('p', { class: 'ed-hint', text: help })); }
+      var row = el('div', { class: 'ed-photo-row' }, [thumb(getF())]);
+      var btns = el('div', { class: 'ed-photo-btns' });
+      var change = el('button', { type: 'button', class: 'ed-mini', text: getF() ? 'Cambiar foto' : 'Subir foto' });
+      change.addEventListener('click', function () {
+        pickFiles(false, function (files) {
+          uploadPhoto(files[0]).then(function (f) { setF(f); draw(); changed(); }, function () {});
+        });
+      });
+      btns.appendChild(change);
+      if (getF()) {
+        var del = el('button', { type: 'button', class: 'ed-mini ed-del', text: 'Quitar' });
+        del.addEventListener('click', function () { setF(''); draw(); changed(); });
+        btns.appendChild(del);
+      }
+      row.appendChild(btns);
+      wrap.appendChild(row);
+    }
+    draw();
+    return wrap;
+  }
+
+  /* A list of photos (AC, gallery). opts: get, set, max, file(item), make(file), caption (item -> fields) */
+  function photoList(opts) {
+    var box = el('div', { class: 'ed-list ed-photos' });
+    function draw() {
+      box.textContent = '';
+      var items = opts.get();
+      items.forEach(function (item, i) {
+        var row = el('div', { class: 'ed-item' });
+        var head = el('div', { class: 'ed-item-head' }, [el('span', { class: 'ed-item-n', text: 'Foto ' + (i + 1) })]);
+        if (i > 0) {
+          var up = el('button', { type: 'button', class: 'ed-mini', title: 'Subir', text: '↑' });
+          up.addEventListener('click', function () { var a = opts.get(); var t = a[i - 1]; a[i - 1] = a[i]; a[i] = t; opts.set(a); draw(); changed(); });
+          head.appendChild(up);
+        }
+        var change = el('button', { type: 'button', class: 'ed-mini', text: 'Cambiar foto' });
+        change.addEventListener('click', function () {
+          pickFiles(false, function (files) {
+            uploadPhoto(files[0]).then(function (f) {
+              var a = opts.get();
+              a[i] = opts.replace(a[i], f);
+              opts.set(a); draw(); changed();
+            }, function () {});
+          });
+        });
+        head.appendChild(change);
+        var del = el('button', { type: 'button', class: 'ed-mini ed-del', text: 'Quitar' });
+        del.addEventListener('click', function () { var a = opts.get(); a.splice(i, 1); opts.set(a); draw(); changed(); });
+        head.appendChild(del);
+        row.appendChild(head);
+        var bodyRow = el('div', { class: 'ed-photo-row' }, [thumb(opts.file(item))]);
+        if (opts.caption) { bodyRow.appendChild(opts.caption(item)); }
+        row.appendChild(bodyRow);
+        box.appendChild(row);
+      });
+      if (items.length < opts.max) {
+        var add = el('button', { type: 'button', class: 'ed-add', text: '+ ' + (opts.addLabel || 'Agregar foto') });
+        add.addEventListener('click', function () {
+          pickFiles(opts.max - opts.get().length > 1, function (files) {
+            files = files.slice(0, opts.max - opts.get().length);
+            var chain = Promise.resolve();
+            files.forEach(function (file) {
+              chain = chain.then(function () {
+                return uploadPhoto(file).then(function (f) { var a = opts.get(); a.push(opts.make(f)); opts.set(a); draw(); changed(); });
+              });
+            });
+            chain.catch(function () {});
+          });
+        });
+        box.appendChild(add);
+      }
+    }
+    draw();
+    return box;
+  }
+
   /* ───── the form ───── */
   function buildForm() {
     var g = guide;
@@ -228,11 +391,13 @@
             bilingual('Qué hacer', function () { return st.text; }, function (t) { st.text = t; }, { compact: true, multiline: true, rows: 2 })
           ]);
         }
-      })
+      }),
+      photoOne('Foto de la cerradura', 'Opcional. Los huéspedes la ven al tocar «Cerradura».', function () { return g.lock.photo || ''; }, function (f) { g.lock.photo = f; })
     ]));
 
     if (!g.ac) { g.ac = { steps: [] }; }
     if (!Array.isArray(g.ac.steps)) { g.ac.steps = []; }
+    if (!Array.isArray(g.ac.photos)) { g.ac.photos = []; }
     g.ac.steps = g.ac.steps.map(function (s) { return { t: T(s) }; });
     formEl.appendChild(section('Aire acondicionado', 'Pasos para encenderlo y una nota importante. Si lo dejas vacío, la guía no muestra los pasos.', [
       list({
@@ -242,7 +407,13 @@
           return bilingual('', function () { return st.t; }, function (t) { st.t = t; }, { compact: true, multiline: true, rows: 2 });
         }
       }),
-      bilingual('Nota importante', function () { return g.ac.note; }, function (t) { g.ac.note = t; }, { multiline: true, rows: 2 })
+      bilingual('Nota importante', function () { return g.ac.note; }, function (t) { g.ac.note = t; }, { multiline: true, rows: 2 }),
+      el('label', { class: 'ed-label', text: 'Fotos del aire y de la energía (hasta 3)' }),
+      el('p', { class: 'ed-hint', text: 'Por ejemplo, el tablero de breakers o la guía de ahorro de energía.' }),
+      photoList({
+        get: function () { return g.ac.photos; }, set: function (a) { g.ac.photos = a; }, max: 3,
+        file: function (f) { return f; }, make: function (f) { return f; }, replace: function (old, f) { return f; }
+      })
     ]));
 
     if (!g.wifi) { g.wifi = { ssid: '', password: '' }; }
@@ -251,6 +422,18 @@
         plain('Nombre de la red', function () { return g.wifi.ssid; }, function (v) { g.wifi.ssid = v; }, { half: true, maxlength: 40 }),
         plain('Contraseña', function () { return g.wifi.password; }, function (v) { g.wifi.password = v; }, { half: true, maxlength: 64 })
       ])
+    ]));
+
+    if (!Array.isArray(g.photos)) { g.photos = []; }
+    g.photos = g.photos.filter(function (p) { return p && p.file; }).map(function (p) { return { file: p.file, caption: T(p.caption) }; });
+    formEl.appendChild(section('Galería de fotos', 'Las fotos del apartamento que ven tus huéspedes. Cada una lleva un pie de foto corto.', [
+      photoList({
+        get: function () { return g.photos; }, set: function (a) { g.photos = a; }, max: 40, addLabel: 'Agregar fotos',
+        file: function (p) { return p.file; },
+        make: function (f) { return { file: f, caption: { es: '', en: '' } }; },
+        replace: function (old, f) { return { file: f, caption: old.caption }; },
+        caption: function (p) { return bilingual('Pie de foto', function () { return p.caption; }, function (t) { p.caption = t; }, { compact: true, maxlength: 60, placeholder: 'Por ejemplo: Cocina' }); }
+      })
     ]));
 
     formEl.appendChild(section('Lo que tiene el apartamento', null, [iconTextList('features', 'Detalle', 'Agregar detalle', 12, '✨')]));
@@ -293,7 +476,8 @@
     formEl.appendChild(section('Anfitriones', null, [
       plain('Nombres', function () { return g.hosts.names; }, function (v) { g.hosts.names = v; }, { maxlength: 60 }),
       plain('WhatsApp', function () { return g.hosts.whatsapp; }, function (v) { g.hosts.whatsapp = v; }, { type: 'tel', maxlength: 20, hint: 'Con el indicativo, por ejemplo +573001234567.' }),
-      bilingual('Sobre ustedes', function () { return g.hosts.about; }, function (t) { g.hosts.about = t; }, { multiline: true, rows: 4, maxlength: 800 })
+      bilingual('Sobre ustedes', function () { return g.hosts.about; }, function (t) { g.hosts.about = t; }, { multiline: true, rows: 4, maxlength: 800 }),
+      photoOne('Foto de ustedes', 'Opcional.', function () { return g.hosts.photo || ''; }, function (f) { g.hosts.photo = f; })
     ]));
   }
 

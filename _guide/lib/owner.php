@@ -7,6 +7,7 @@ require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/building.php';
 require_once __DIR__ . '/validate.php';
 require_once __DIR__ . '/themes.php';
+require_once __DIR__ . '/photos.php';
 
 /*
  * Owner-editable guides. An owner gets a private edit link (/<slug>/editar/#k=<key>);
@@ -15,17 +16,25 @@ require_once __DIR__ . '/themes.php';
  * The first version is the seed _guide/owners/<slug>.json; each save goes to
  *   guide_data_dir()/owners/<slug>/current.json   the live guide
  *   guide_data_dir()/owners/<slug>/versions/<UTC yyyymmddThhmmssZ>.json   every save, oldest dropped past OWNER_MAX_VERSIONS
+ *   guide_data_dir()/owners/<slug>/photos/u-<16 hex>.<ext>   photos the owner uploaded from the editor
  * The live page /<slug>/ renders current.json (or the seed) with no code gate, like the static owner pages.
+ * Uploaded photos are never deleted, so every kept version still shows its own photos. Their names are
+ * random, and photo.php serves them without the code gate, like the guide's static photo folder.
  */
 
 const OWNER_MAX_VERSIONS = 50;
 const OWNER_MAX_BODY = 200 * 1024;
+/** A photo upload is JSON with the picture in base64 (some hosts refuse binary POST bodies). */
+const OWNER_PHOTO_MAX_BYTES = 4 * 1024 * 1024;
+const OWNER_PHOTO_MAX_BODY = 6 * 1024 * 1024;
+const OWNER_MAX_UPLOADS = 300;
+const OWNER_UPLOAD_RE = '/^u-[0-9a-f]{16}\\.(jpg|png|webp)$/D';
 
 /** Fields the owner may change; everything else (slug, building, unit, photos...) stays from the stored guide. */
 const OWNER_EDITABLE = [
     'name', 'tagline', 'highlights', 'welcome', 'checkin', 'checkout', 'lock', 'wifi', 'features',
     'tapWater', 'rules', 'beforeLeaving', 'quietHours', 'places', 'hosts', 'theme',
-    'ac', 'coffee', 'waste',
+    'ac', 'coffee', 'waste', 'photos',
 ];
 
 function owner_dir_root(): string
@@ -142,11 +151,17 @@ function owner_icon_list($v, int $max): array
 
 /**
  * Applies the editor's fields to $base and returns the new guide. Unknown keys are ignored,
- * so the owner can never change the slug, building, unit, gate code or photos.
+ * so the owner can never change the slug, building, unit or gate code. Photos (gallery,
+ * lock, hosts, AC) change only when $photoOk is given; it says whether a file name may be used,
+ * and any other name is dropped.
  */
-function owner_apply(array $base, array $in): array
+function owner_apply(array $base, array $in, ?callable $photoOk = null): array
 {
     $g = $base;
+    $pick = static function ($v) use ($photoOk): ?string {
+        $f = owner_s($v, 200);
+        return ($f !== '' && $photoOk !== null && $photoOk($f)) ? $f : null;
+    };
     if (array_key_exists('name', $in)) {
         $g['name'] = owner_t($in['name']);
     }
@@ -191,6 +206,14 @@ function owner_apply(array $base, array $in): array
             }
         }
         $g['lock'] = ['steps' => $steps] + (is_array($base['lock'] ?? null) ? array_diff_key($base['lock'], ['steps' => 1]) : []);
+        if ($photoOk !== null && is_array($in['lock']) && array_key_exists('photo', $in['lock'])) {
+            $f = $pick($in['lock']['photo']);
+            if ($f !== null) {
+                $g['lock']['photo'] = $f;
+            } elseif (owner_s($in['lock']['photo'], 200) === '') {
+                unset($g['lock']['photo']);
+            }
+        }
     }
     if (array_key_exists('wifi', $in)) {
         $ssid = owner_s($in['wifi']['ssid'] ?? null, 40);
@@ -228,6 +251,19 @@ function owner_apply(array $base, array $in): array
         }
         $note = owner_t($in['ac']['note'] ?? null);
         $rest = is_array($base['ac'] ?? null) ? array_diff_key($base['ac'], ['steps' => 1, 'note' => 1]) : [];
+        if ($photoOk !== null && is_array($in['ac']) && array_key_exists('photos', $in['ac'])) {
+            $photos = [];
+            foreach (is_array($in['ac']['photos']) ? $in['ac']['photos'] : [] as $f) {
+                $f = $pick($f);
+                if ($f !== null && count($photos) < 3) {
+                    $photos[] = $f;
+                }
+            }
+            unset($rest['photos']);
+            if ($photos !== []) {
+                $rest['photos'] = $photos;
+            }
+        }
         if ($steps === [] && owner_t_empty($note) && $rest === []) {
             unset($g['ac']);
         } else {
@@ -287,7 +323,29 @@ function owner_apply(array $base, array $in): array
         if (array_key_exists('about', $in['hosts'])) {
             $h['about'] = owner_t($in['hosts']['about']);
         }
+        if ($photoOk !== null && array_key_exists('photo', $in['hosts'])) {
+            $f = $pick($in['hosts']['photo']);
+            if ($f !== null) {
+                $h['photo'] = $f;
+            } elseif (owner_s($in['hosts']['photo'], 200) === '') {
+                unset($h['photo']);
+            }
+        }
         $g['hosts'] = $h;
+    }
+    if ($photoOk !== null && array_key_exists('photos', $in)) {
+        $photos = [];
+        foreach (is_array($in['photos']) ? $in['photos'] : [] as $p) {
+            $f = is_array($p) ? $pick($p['file'] ?? null) : null;
+            if ($f === null) {
+                continue;
+            }
+            $photos[] = ['file' => $f, 'caption' => owner_t($p['caption'] ?? null)];
+            if (count($photos) >= 40) {
+                break;
+            }
+        }
+        $g['photos'] = $photos;
     }
     if (array_key_exists('theme', $in) && is_array($in['theme'])) {
         $g['theme'] = [
@@ -343,4 +401,77 @@ function owner_save(string $slug, array $g): string
         }
         return basename($file, '.json');
     });
+}
+
+/** Absolute path of a photo the owner uploaded, or null when the name is malformed or the file is missing. */
+function owner_upload_path(string $slug, string $file): ?string
+{
+    if (!slug_valid($slug) || preg_match(OWNER_UPLOAD_RE, $file) !== 1) {
+        return null;
+    }
+    $path = owner_data_dir($slug) . '/photos/' . $file;
+    return is_file($path) ? $path : null;
+}
+
+/**
+ * Which photo names the owner may put in the guide: any photo the seed or the live guide
+ * already uses (the static files in /<slug>/photo/), and any photo they uploaded.
+ */
+function owner_photo_checker(string $slug, array $current): callable
+{
+    $known = [];
+    foreach ([owner_seed($slug), $current] as $g) {
+        if (is_array($g)) {
+            foreach (guide_photo_refs($g) as [, $f]) {
+                $known[$f] = true;
+            }
+        }
+    }
+    return static fn (string $f): bool => isset($known[$f]) || owner_upload_path($slug, $f) !== null;
+}
+
+/**
+ * Stores an uploaded photo (metadata stripped and downscaled by photo_accept) under a random
+ * name and returns [status, data] for the API.
+ */
+function owner_add_photo(string $slug, string $body): array
+{
+    $req = json_decode($body, true);
+    $type = is_array($req) && is_string($req['type'] ?? null) ? strtolower(trim($req['type'])) : '';
+    $raw = is_array($req) && is_string($req['data'] ?? null) ? base64_decode($req['data'], true) : false;
+    if ($raw === false || $raw === '') {
+        return [400, ['ok' => false, 'error' => 'No pudimos leer la foto. Intenta con otra.']];
+    }
+    if (strlen($raw) > OWNER_PHOTO_MAX_BYTES) {
+        return [413, ['ok' => false, 'error' => 'Esa foto es muy pesada. Intenta con una más liviana.']];
+    }
+    if (!in_array($type, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        return [415, ['ok' => false, 'error' => 'Sube la foto en JPG, PNG o WebP.']];
+    }
+    $photo = photo_accept($raw, $type);
+    if (!$photo['ok']) {
+        return [400, ['ok' => false, 'error' => $photo['message']]];
+    }
+    $dir = owner_data_dir($slug);
+    store_mkdir($dir . '/photos');
+    $file = store_locked($dir, LOCK_EX, function () use ($dir, $photo) {
+        $n = 0;
+        foreach (scandir($dir . '/photos') ?: [] as $f) {
+            if (preg_match(OWNER_UPLOAD_RE, $f) === 1) {
+                $n++;
+            }
+        }
+        if ($n >= OWNER_MAX_UPLOADS) {
+            return null;
+        }
+        do {
+            $file = 'u-' . bin2hex(random_bytes(8)) . '.' . $photo['ext'];
+        } while (is_file($dir . '/photos/' . $file));
+        store_write_atomic($dir . '/photos/' . $file, $photo['bytes']);
+        return $file;
+    });
+    if ($file === null) {
+        return [409, ['ok' => false, 'error' => 'Ya subiste muchas fotos. Escríbenos y te ayudamos.']];
+    }
+    return [200, ['ok' => true, 'file' => $file, 'url' => '/' . $slug . '/photo/' . $file]];
 }
