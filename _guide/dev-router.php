@@ -20,6 +20,14 @@ if (preg_match('#^/api/(guides|buildings|review|reviews|intake)(/|$)#', $path) =
     return true;
 }
 
+if (preg_match('#^/api/owner/[a-z0-9-]+(/preview)?/?$#D', $path) === 1) {
+    return dev_route(__DIR__ . '/owner.php');
+}
+
+if (preg_match('#^/([a-z0-9-]+)/(editar/?)?$#D', $path, $m) === 1 && is_file(__DIR__ . '/owners/' . $m[1] . '.json')) {
+    return dev_route(__DIR__ . '/owner.php');
+}
+
 if (preg_match('#^/[a-z0-9-]+/photo/[a-z0-9.-]+$#D', $path) === 1) {
     return dev_route(__DIR__ . '/photo.php');
 }

@@ -1,0 +1,200 @@
+{
+    "slug": "suite-1218t1-a8a2de",
+    "building": "delventto",
+    "gateCode": "1218",
+    "unit": "1218T1",
+    "name": {
+        "es": "Delventto Suite 1218",
+        "en": "Delventto Suite 1218"
+    },
+    "tagline": {
+        "es": "Vista al mar en el piso 12 de la Torre 1, en el Edificio Delventto, Pozos Colorados, Santa Marta.",
+        "en": "Sea views from the 12th floor of Tower 1, at the Delventto Building, Pozos Colorados, Santa Marta."
+    },
+    "highlights": [
+        {
+            "es": "Vista al mar y a la Sierra Nevada",
+            "en": "Sea and Sierra Nevada views"
+        },
+        {
+            "es": "Cama queen y sofá cama doble",
+            "en": "Queen bed and double sofa bed"
+        },
+        {
+            "es": "Edificio Delventto, Apto 1218 Torre 1",
+            "en": "Delventto Building, Apt 1218 Tower 1"
+        }
+    ],
+    "welcome": {
+        "es": "La Suite 1218 está en el Edificio Delventto, en Pozos Colorados, una de las zonas más tranquilas y exclusivas de Santa Marta. Desde el balcón tienes una vista increíble al mar y a la Sierra Nevada, sobre todo al atardecer. La suite es moderna y acogedora, con cama cómoda, aire acondicionado, wifi y cocina completa y totalmente dotada, para que te sientas como en casa. El edificio te ofrece mucho más: un rooftop en el piso 16 con piscina de borde infinito, spa, jacuzzi, baño turco, gimnasio, cancha de squash, salón de juegos y espacios para adultos y niños. Es ideal para descansar en pareja, en familia o si vienes por trabajo.\n\nSanta Marta tiene planes para todos. Cerca tienes las playas de Cabo Tortuga y El Rodadero, y también puedes pasar un día en el Parque Tayrona. Si te gusta el clima fresco, sube a Minca a conocer sus cascadas y el café de la Sierra. Al caer la tarde puedes caminar por el centro histórico y el malecón. Si eres de naturaleza y mar como yo, no te pierdas un paseo en lancha, el snorkel o el buceo en Taganga. Escríbeme cuando quieras y con gusto te recomiendo planes y restaurantes. Bienvenido a la Suite 1218: preparé este espacio con mucho cariño para que descanses y te lleves un gran recuerdo de Santa Marta. ¡Te espero!",
+        "en": "Suite 1218 is in the Delventto Building, in Pozos Colorados, one of the quietest and most exclusive areas of Santa Marta. From the balcony you get an amazing view of the sea and the Sierra Nevada, especially at sunset. The suite is modern and cozy, with a comfortable bed, air conditioning, WiFi and a full, fully equipped kitchen, so you feel at home. The building offers much more: a 16th floor rooftop with an infinity pool, spa, jacuzzi, steam room, gym, squash court, game room and spaces for adults and kids. It's ideal for a couple's getaway, a family trip or a work stay.\n\nSanta Marta has plans for everyone. Nearby you have the beaches of Cabo Tortuga and El Rodadero, and you can also spend a day at Tayrona Park. If you like cooler weather, head up to Minca for its waterfalls and Sierra coffee. In the late afternoon you can walk around the historic center and the waterfront. If you love nature and the sea like I do, don't miss a boat ride, snorkeling or diving in Taganga. Message me anytime and I'll gladly recommend plans and restaurants. Welcome to Suite 1218: I prepared this space with a lot of love so you can rest and take home a great memory of Santa Marta. See you soon!"
+    },
+    "checkin": "15:00",
+    "checkout": "11:00",
+    "lock": {
+        "steps": [
+            {
+                "title": {
+                    "es": "Registro",
+                    "en": "Registration"
+                },
+                "text": {
+                    "es": "Al llegar al Edificio Delventto, dirígete a la recepción.",
+                    "en": "When you arrive at the Delventto Building, head to reception."
+                }
+            },
+            {
+                "title": {
+                    "es": "Identificación",
+                    "en": "ID"
+                },
+                "text": {
+                    "es": "Presenta los documentos de identidad de todos los huéspedes y tu confirmación de reserva para el Apto 1218 de la Torre 1.",
+                    "en": "Present ID for all guests along with your booking confirmation for Apt 1218, Tower 1."
+                }
+            },
+            {
+                "title": {
+                    "es": "Acceso",
+                    "en": "Access"
+                },
+                "text": {
+                    "es": "Tu anfitrión te enviará por WhatsApp las indicaciones para entrar a la suite.",
+                    "en": "Your host will send you the instructions to get into the suite on WhatsApp."
+                }
+            }
+        ]
+    },
+    "features": [
+        {
+            "icon": "🛏",
+            "text": {
+                "es": "Cama queen + sofá cama doble",
+                "en": "Queen bed + double sofa bed"
+            }
+        },
+        {
+            "icon": "🌊",
+            "text": {
+                "es": "Balcón con vista al mar",
+                "en": "Balcony with sea view"
+            }
+        },
+        {
+            "icon": "❄️",
+            "text": {
+                "es": "Aire acondicionado",
+                "en": "Air conditioning"
+            }
+        },
+        {
+            "icon": "📶",
+            "text": {
+                "es": "WiFi",
+                "en": "WiFi"
+            }
+        },
+        {
+            "icon": "🍳",
+            "text": {
+                "es": "Cocina completa y dotada",
+                "en": "Full, equipped kitchen"
+            }
+        }
+    ],
+    "tapWater": {
+        "es": "El agua del grifo no es apta para consumo humano. Por favor usa agua embotellada para beber.",
+        "en": "Tap water is not safe for drinking. Please use bottled water for drinking."
+    },
+    "rules": [
+        {
+            "icon": "🧺",
+            "text": {
+                "es": "No colgar ropa en el balcón (usar la zona habilitada)",
+                "en": "Do not hang clothes on the balcony (use the designated area)"
+            }
+        },
+        {
+            "icon": "🔑",
+            "text": {
+                "es": "Cuidar las llaves o tarjetas de acceso",
+                "en": "Please take care of keys and access cards"
+            }
+        },
+        {
+            "icon": "📵",
+            "text": {
+                "es": "Prohibido realizar fotos o videos con fines comerciales",
+                "en": "Commercial photography or filming is not allowed"
+            }
+        }
+    ],
+    "beforeLeaving": [
+        {
+            "icon": "❄️",
+            "text": {
+                "es": "Apaga el aire acondicionado",
+                "en": "Turn off the air conditioning"
+            }
+        },
+        {
+            "icon": "💡",
+            "text": {
+                "es": "Apaga las luces",
+                "en": "Turn off the lights"
+            }
+        },
+        {
+            "icon": "🔌",
+            "text": {
+                "es": "Desconecta equipos electrónicos personales",
+                "en": "Unplug personal electronic devices"
+            }
+        },
+        {
+            "icon": "🚪",
+            "text": {
+                "es": "Verifica que la puerta quede bien cerrada",
+                "en": "Make sure the door is properly closed"
+            }
+        },
+        {
+            "icon": "🌬",
+            "text": {
+                "es": "Cierra el balcón",
+                "en": "Close the balcony"
+            }
+        },
+        {
+            "icon": "🔥",
+            "text": {
+                "es": "Cierra la llave del gas",
+                "en": "Turn off the gas valve"
+            }
+        }
+    ],
+    "quietHours": {
+        "from": "23:00",
+        "to": "08:00"
+    },
+    "include": {
+        "poolRules": true,
+        "energy": true
+    },
+    "places": {
+        "own": []
+    },
+    "photos": [],
+    "hosts": {
+        "names": "Yuri Villalobos y AR Rentals",
+        "whatsapp": "+573106232711",
+        "about": {
+            "es": "Preparé la Suite 1218 con mucho cariño para que descanses y te lleves un gran recuerdo de Santa Marta. Escríbeme cuando quieras y con gusto te recomiendo planes y restaurantes.",
+            "en": "I prepared Suite 1218 with a lot of love so you can rest and take home a great memory of Santa Marta. Message me anytime and I will gladly recommend plans and restaurants."
+        }
+    },
+    "theme": {
+        "palette": "caribe",
+        "motion": "marino"
+    }
+}
