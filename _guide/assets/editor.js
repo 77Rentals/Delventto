@@ -231,6 +231,20 @@
       })
     ]));
 
+    if (!g.ac) { g.ac = { steps: [] }; }
+    if (!Array.isArray(g.ac.steps)) { g.ac.steps = []; }
+    g.ac.steps = g.ac.steps.map(function (s) { return { t: T(s) }; });
+    formEl.appendChild(section('Aire acondicionado', 'Pasos para encenderlo y una nota importante. Si lo dejas vacío, la guía no muestra los pasos.', [
+      list({
+        get: function () { return g.ac.steps; }, set: function (a) { g.ac.steps = a; }, max: 8,
+        itemLabel: 'Paso', addLabel: 'Agregar paso', blank: function () { return { t: { es: '', en: '' } }; },
+        render: function (st) {
+          return bilingual('', function () { return st.t; }, function (t) { st.t = t; }, { compact: true, multiline: true, rows: 2 });
+        }
+      }),
+      bilingual('Nota importante', function () { return g.ac.note; }, function (t) { g.ac.note = t; }, { multiline: true, rows: 2 })
+    ]));
+
     if (!g.wifi) { g.wifi = { ssid: '', password: '' }; }
     formEl.appendChild(section('WiFi', 'Si lo dejas vacío, la guía no muestra la sección de WiFi.', [
       el('div', { class: 'ed-row' }, [
@@ -243,6 +257,14 @@
 
     formEl.appendChild(section('Agua del grifo', null, [
       bilingual('', function () { return g.tapWater; }, function (t) { g.tapWater = t; }, { multiline: true, rows: 2 })
+    ]));
+
+    formEl.appendChild(section('Café', 'Si lo dejas vacío, la guía no muestra esta parte.', [
+      bilingual('', function () { return g.coffee; }, function (t) { g.coffee = t; }, { multiline: true, rows: 3 })
+    ]));
+
+    formEl.appendChild(section('Basura y reciclaje', 'Si lo dejas vacío, la guía no muestra esta parte.', [
+      bilingual('', function () { return g.waste; }, function (t) { g.waste = t; }, { multiline: true, rows: 3 })
     ]));
 
     formEl.appendChild(section('Reglas de la casa', null, [iconTextList('rules', 'Regla', 'Agregar regla', 15, '📌')]));

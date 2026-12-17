@@ -25,6 +25,7 @@ const OWNER_MAX_BODY = 200 * 1024;
 const OWNER_EDITABLE = [
     'name', 'tagline', 'highlights', 'welcome', 'checkin', 'checkout', 'lock', 'wifi', 'features',
     'tapWater', 'rules', 'beforeLeaving', 'quietHours', 'places', 'hosts', 'theme',
+    'ac', 'coffee', 'waste',
 ];
 
 function owner_dir_root(): string
@@ -205,12 +206,32 @@ function owner_apply(array $base, array $in): array
             $g[$k] = owner_icon_list($in[$k], $max);
         }
     }
-    if (array_key_exists('tapWater', $in)) {
-        $t = owner_t($in['tapWater']);
-        if (owner_t_empty($t)) {
-            unset($g['tapWater']);
+    foreach (['tapWater', 'coffee', 'waste'] as $k) {
+        if (array_key_exists($k, $in)) {
+            $t = owner_t($in[$k]);
+            if (owner_t_empty($t)) {
+                unset($g[$k]);
+            } else {
+                $g[$k] = $t;
+            }
+        }
+    }
+    if (array_key_exists('ac', $in)) {
+        // Steps and note are the owner's; photos stay as they were (not editable here).
+        $steps = [];
+        foreach (is_array($in['ac']['steps'] ?? null) ? $in['ac']['steps'] : [] as $st) {
+            // The editor sends each step as {t: T}; a bare T is taken too.
+            $t = owner_t(is_array($st) && array_key_exists('t', $st) ? $st['t'] : $st);
+            if (!owner_t_empty($t) && count($steps) < 8) {
+                $steps[] = $t;
+            }
+        }
+        $note = owner_t($in['ac']['note'] ?? null);
+        $rest = is_array($base['ac'] ?? null) ? array_diff_key($base['ac'], ['steps' => 1, 'note' => 1]) : [];
+        if ($steps === [] && owner_t_empty($note) && $rest === []) {
+            unset($g['ac']);
         } else {
-            $g['tapWater'] = $t;
+            $g['ac'] = ['steps' => $steps] + (owner_t_empty($note) ? [] : ['note' => $note]) + $rest;
         }
     }
     if (array_key_exists('quietHours', $in)) {
@@ -277,11 +298,17 @@ function owner_apply(array $base, array $in): array
     return $g;
 }
 
-/** Problems as validate_guide gives them, with photos allowed to be empty. */
+/** Problems as validate_guide gives them, with photos and the host WhatsApp allowed to be empty. */
 function owner_validate(array $g, string $slug): array
 {
     $b = guide_building(is_string($g['building'] ?? null) ? $g['building'] : '') ?? [];
-    return validate_guide($g, $b, $slug, ['minPhotos' => 0]);
+    $problems = validate_guide($g, $b, $slug, ['minPhotos' => 0]);
+    // An owner may leave the WhatsApp empty (the guide then shows no WhatsApp button), as
+    // 613T2's old page had none. A number that is there must still be valid.
+    if (($g['hosts']['whatsapp'] ?? '') === '') {
+        $problems = array_values(array_filter($problems, fn ($pr) => ($pr['field'] ?? '') !== 'hosts.whatsapp'));
+    }
+    return $problems;
 }
 
 /** The editable part of a guide, for the editor to fill its form. */
