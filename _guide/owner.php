@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 // Owner-editable guides (see lib/owner.php):
-//   GET  /<slug>/                    the live guide, no code gate (like the owner's static page)
+//   GET  /<slug>/                    the live guide; no code gate unless the guide has "ownerGate": true
+//                                    (613T2 kept its code screen), then POST /<slug>/ checks the code
 //   GET  /<slug>/editar/             the editor page (the key is in the link after #k=, read by JS)
 //   GET  /api/owner/<slug>           the editable fields          } header X-Owner-Key
 //   POST /api/owner/<slug>/preview   {html, problems} for a draft  }
@@ -14,6 +15,7 @@ header_remove('X-Powered-By');
 
 require_once __DIR__ . '/lib/owner.php';
 require_once __DIR__ . '/lib/view.php';
+require_once __DIR__ . '/lib/auth.php';
 
 if (!defined('OWNER_NO_MAIN')) {
     owner_main();
@@ -50,6 +52,9 @@ function owner_main(): void
             if ($b === null) {
                 throw new RuntimeException('Unknown building for owner guide ' . $m[1]);
             }
+            if (($g['ownerGate'] ?? false) === true && !owner_gate($m[1], $g, $b, $method)) {
+                return;
+            }
             owner_html(200, render_guide($g, $b, 'published'));
             return;
         }
@@ -62,6 +67,44 @@ function owner_main(): void
             owner_html(500, owner_status_page('La guía no está disponible en este momento. Intenta otra vez en un rato.'));
         }
     }
+}
+
+/**
+ * The code screen for owner guides that had one (seed key "ownerGate": true, not editable).
+ * Same cookie and form as render.php. Returns true when the guide may be shown; otherwise
+ * it has already answered (the form, or a redirect after a right code). If the server
+ * secret is missing it logs and shows the guide, as the old static page could be read anyway.
+ */
+function owner_gate(string $slug, array $g, array $b, string $method): bool
+{
+    try {
+        $secret = guide_secret();
+    } catch (Throwable $e) {
+        error_log('owner gate: ' . $e->getMessage());
+        return true;
+    }
+    if ($method === 'POST') {
+        $code = is_string($_POST['code'] ?? null) ? $_POST['code'] : '';
+        $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+        $want = $g['gateCode'] ?? null;
+        $norm = static fn (string $s): string => strtolower(trim($s));
+        if (is_string($want) && $want !== '' && hash_equals($norm($want), $norm($code))) {
+            $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
+            $secure = ($https !== '' && $https !== 'off') || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443'
+                || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+            header('Set-Cookie: ' . gate_cookie_name($slug) . '=' . gate_token($secret, $slug)
+                . '; Max-Age=2592000; Path=/' . $slug . '/; HttpOnly; SameSite=Lax' . ($secure ? '; Secure' : ''));
+            header('Location: /' . $slug . '/', true, 303);
+            return false;
+        }
+        owner_html(200, render_gate($g, $b, true, $name));
+        return false;
+    }
+    if (!gate_passed($secret, $slug, $_COOKIE)) {
+        owner_html(200, render_gate($g, $b, false, ''));
+        return false;
+    }
+    return true;
 }
 
 /**

@@ -176,3 +176,64 @@ test('htaccess routes owner guides before the photo and guide rules', function (
     ok(strpos($t, 'RewriteCond %{DOCUMENT_ROOT}/_guide/owners/$1.json -f') !== false, 'only listed owners');
     ok($page < strpos($t, '_guide/photo.php') && $page < strpos($t, '_guide/render.php'), 'before photo and render');
 });
+
+test('owner: 613T2 seed is valid, keeps its code screen and its photo files exist', function () {
+    $slug = 'apartasuite-613t2';
+    $g = owner_seed($slug);
+    ok(is_array($g), 'seed missing');
+    eq(owner_validate($g, $slug), []);
+    eq($g['ownerGate'] ?? null, true, 'code screen kept');
+    eq($g['gateCode'], '613');
+    $files = array_merge(array_column($g['photos'], 'file'), [$g['lock']['photo'], $g['hosts']['photo']], $g['ac']['photos']);
+    foreach ($files as $f) {
+        ok(is_file(__DIR__ . '/../' . $slug . '/photo/' . $f), "photo file $f");
+    }
+});
+
+test('owner: a guide with ownerGate shows the code screen until the code cookie is set', function () {
+    putenv('GUIDE_SECRET=owner-gate-test-secret-0123456789');
+    $slug = 'apartasuite-613t2';
+    $g = owner_seed($slug);
+    $b = guide_building($g['building']);
+    $saved = $_COOKIE;
+    try {
+        $_COOKIE = [];
+        ob_start();
+        $show = owner_gate($slug, $g, $b, 'GET');
+        $out = (string) ob_get_clean();
+        eq($show, false, 'no cookie');
+        ok(strpos($out, 'gate-card') !== false, 'code screen');
+        ok(strpos($out, 'Claro203a') === false, 'no guide content before the code');
+        $_COOKIE = [gate_cookie_name($slug) => gate_token('owner-gate-test-secret-0123456789', $slug)];
+        eq(owner_gate($slug, $g, $b, 'GET'), true, 'with cookie');
+    } finally {
+        $_COOKIE = $saved;
+        putenv('GUIDE_SECRET');
+    }
+    ok(!isset(owner_seed(OW_T_SLUG)['ownerGate']), 'Yuri guide has no code screen');
+});
+
+test('owner: AC steps and note, coffee and waste are editable; AC photos stay', function () {
+    $base = owner_seed('apartasuite-613t2');
+    $g = owner_apply($base, [
+        'ac' => ['steps' => [['t' => ['es' => 'Paso uno', 'en' => '']], ['t' => ['es' => '', 'en' => '']]], 'note' => ['es' => '', 'en' => '']],
+        'coffee' => ['es' => 'Café nuevo', 'en' => 'New coffee'],
+        'waste' => ['es' => '', 'en' => ''],
+    ]);
+    eq($g['ac']['steps'], [['es' => 'Paso uno', 'en' => 'Paso uno']]);
+    ok(!isset($g['ac']['note']), 'empty note dropped');
+    eq($g['ac']['photos'], $base['ac']['photos'], 'photos kept');
+    eq($g['coffee'], ['es' => 'Café nuevo', 'en' => 'New coffee']);
+    ok(!isset($g['waste']), 'empty waste hides the section');
+    $same = owner_editable($base);
+    $same['ac']['steps'] = array_map(fn ($s) => ['t' => $s], $same['ac']['steps']);
+    eq(owner_apply($base, $same), $base, 'saving unchanged fields gives the same guide');
+});
+
+test('owner: the host WhatsApp may be empty, but a wrong number is still a problem', function () {
+    $g = owner_seed(OW_T_SLUG);
+    $g['hosts']['whatsapp'] = '';
+    eq(owner_validate($g, OW_T_SLUG), []);
+    $g['hosts']['whatsapp'] = '+12';
+    ok(in_array('hosts.whatsapp', array_column(owner_validate($g, OW_T_SLUG), 'field'), true), 'bad number');
+});

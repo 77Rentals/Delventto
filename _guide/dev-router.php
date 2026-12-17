@@ -28,7 +28,7 @@ if (preg_match('#^/([a-z0-9-]+)/(editar/?)?$#D', $path, $m) === 1 && is_file(__D
     return dev_route(__DIR__ . '/owner.php');
 }
 
-if (preg_match('#^/[a-z0-9-]+/photo/[a-z0-9.-]+$#D', $path) === 1) {
+if (preg_match('#^/[a-z0-9-]+/photo/[a-z0-9.-]+$#D', $path) === 1 && !is_file($webroot . $path)) { // a real file wins, as in .htaccess
     return dev_route(__DIR__ . '/photo.php');
 }
 
