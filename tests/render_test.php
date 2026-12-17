@@ -164,7 +164,7 @@ test('building: delventto.json has id, places and the owner confirmation', funct
     eq($b['id'] ?? null, 'delventto');
     eq($b['confirmedBy'] ?? null, 'Sebastian', 'confirmed by the owner');
     ok(preg_match('/^\d{4}-\d{2}-\d{2}$/D', (string) ($b['confirmedAt'] ?? '')) === 1, 'confirmedAt is a date');
-    $keys = ['playa-del-ritmo', 'zazue', 'pizza-el-vomito', 'centro-historico', 'quinta-san-pedro', 'harrys', 'cambiante', 'holguer', 'la-samaria', 'crepes-carulla', 'el-rodadero', 'tayrona', 'playa-blanca', 'minca', 'marina', 'museo-oro'];
+    $keys = ['playa-del-ritmo', 'zazue', 'pizza-el-vomito', 'centro-historico', 'quinta-san-pedro', 'harrys', 'cambiante', 'burukuka', 'brot', 'holguer', 'la-samaria', 'crepes-carulla', 'el-rodadero', 'tayrona', 'playa-blanca', 'taganga', 'minca', 'marina', 'museo-oro'];
     eq(array_keys($b['places']), $keys);
     foreach ($b['places'] as $k => $pl) {
         foreach (['name', 'tag', 'distance', 'text'] as $f) {
@@ -533,6 +533,24 @@ test('render: lock step titles render like 613T2, plain steps without one', func
     ok(preg_match('#<div class="step-num">5</div><div>\s*<strong>WiFi</strong>#', $html) === 1, '613T2 numbering: WiFi is step 5');
     $min = rt_render(rt_fixture('minimal'));
     ok(preg_match('#<div class="step-num">1</div><div>\s*<p class="step-text">#', $min) === 1, 'plain T step has no title');
+});
+
+test('render: a guide with no places.building key shows every building place', function () {
+    $g = rt_fixture('613t2');
+    unset($g['places']['building']);
+    $html = rt_render($g);
+    foreach (rt_building()['places'] as $k => $pl) {
+        ok(strpos($html, h($pl['name']['es'])) !== false, "default list lacks $k");
+    }
+    ok(strpos($html, 'Excursiones de un día') !== false, 'day trips subtitle shows');
+    ok(strpos($html, 'Arepas de Huevo y Jugos Naturales La Samaria') !== false, 'own places still show');
+});
+
+test('render: an explicit empty places.building still shows no building places', function () {
+    $g = rt_fixture('613t2');
+    $g['places']['building'] = [];
+    $html = rt_render($g);
+    ok(strpos($html, 'Burukuka') === false, 'no building places');
 });
 
 test('render: places follow places.building then places.own, whatever the card type', function () {

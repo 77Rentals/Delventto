@@ -132,6 +132,12 @@ test('validate: wifi password with digits is exempt', function () {
     eq(vt_run($g), []);
 });
 
+test('validate: a missing places.building is fine (it means every building place)', function () {
+    $g = vt_fixture('613t2');
+    unset($g['places']['building']);
+    ok(!vt_has(vt_run($g), 'places.building'));
+});
+
 test('validate: places.building must exist in the building file', function () {
     $g = vt_fixture('613t2');
     $g['places']['building'] = ['nope'];
