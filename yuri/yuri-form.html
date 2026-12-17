@@ -147,7 +147,36 @@ select{width:100%;font:inherit;font-family:-apple-system,BlinkMacSystemFont,'Seg
 .thumb.done .tag{background:rgba(59,109,17,.85);}
 .thumb.fail .tag{background:rgba(160,40,30,.9);}
 .photo-count{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:var(--ink-soft);margin-top:10px;}
+.pv{position:relative;overflow:hidden;border-radius:16px;padding:34px 20px 30px;text-align:center;color:#FDFAF5;margin-bottom:18px;background:var(--pv-grad,linear-gradient(165deg,#0D4F4F 0%,#1E6B6B 30%,#2D9A94 55%,#4AADA8 75%,#C9A45A 100%));transition:background .4s;}
+.pv-fx{position:absolute;inset:0;pointer-events:none;}
+.pv-eyebrow{position:relative;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--pv-soft,#DEB97A);margin-bottom:8px;}
+.pv-title{position:relative;font-family:var(--pv-font,'Cormorant Garamond',Georgia,serif);font-size:32px;font-weight:600;line-height:1.1;}
+.pv-sub{position:relative;font-size:14px;opacity:.9;margin-top:8px;}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:6px;}
+.sw{border:2px solid var(--line);border-radius:12px;padding:6px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:var(--ink);}
+.sw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.sw i{display:block;height:34px;border-radius:8px;margin-bottom:5px;}
+.sw span{font-size:12.5px;font-weight:600;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;min-height:40px;}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);font-weight:600;}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;margin-top:6px;}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14.5px;margin:0;cursor:pointer;}
+.checks input{width:18px;height:18px;accent-color:var(--accent);}
+.pv .bf{position:absolute;opacity:.6;animation:pvfloat 14s ease-in-out infinite;}
+.pv .bf svg{width:100%;height:100%;display:block;}
+.pv .cr-1{fill:var(--pv-cr,#4AADA8);} .pv .cr-2{fill:var(--pv-cr2,#7FCAC6);}
+.pv .cr-s{stroke:var(--pv-cr2,#7FCAC6);fill:none;} .pv .cr-o{stroke:var(--pv-cr,#4AADA8);fill:none;}
+@keyframes pvfloat{0%,100%{transform:translate(0,0) rotate(-1deg);}25%{transform:translate(30px,-8px) rotate(2deg);}50%{transform:translate(-36px,-16px) rotate(-2deg);}75%{transform:translate(22px,-6px) rotate(1deg);}}
+.pv .bf.m-rise{animation-name:pvrise;animation-timing-function:linear;}
+@keyframes pvrise{0%{transform:translate(0,60px);opacity:0;}15%{opacity:.6;}85%{opacity:.6;}100%{transform:translate(-6px,-150px);opacity:0;}}
+.pv .bf.m-fall{animation-name:pvfall;animation-timing-function:linear;}
+@keyframes pvfall{0%{transform:translate(0,-70px) rotate(0);opacity:0;}15%{opacity:.6;}85%{opacity:.6;}100%{transform:translate(-20px,140px) rotate(250deg);opacity:0;}}
+.pv .bf.m-glow{animation-name:pvglow;}
+@keyframes pvglow{0%,100%{opacity:.1;}50%{transform:translate(22px,-16px);opacity:.85;}}
+@media (prefers-reduced-motion:reduce){.pv .bf{animation:none!important;}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Outfit:wght@600&family=Pacifico&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -261,15 +290,53 @@ select{width:100%;font:inherit;font-family:-apple-system,BlinkMacSystemFont,'Seg
 
   <div class="section" data-section>
     <div class="section-head" onclick="toggleSection(this)">
-      <span class="section-title">Estilo de tu guía</span>
+      <span class="section-title">Personaliza tu guía</span>
       <span class="chev">▸</span>
     </div>
     <div class="section-body">
-      <div class="hint" style="margin-bottom:12px;">Mira cómo se ve cada combinación de colores y animación en <a href="https://delventto.cloud/temas/" target="_blank" rel="noopener" style="color:var(--accent);">delventto.cloud/temas</a> y elige la que más te guste. Si no sabes, déjalo así y te proponemos una.</div>
-      <div class="row2">
-        <div class="field"><label>Colores</label><select data-key="Paleta de colores"><option value="">Que me propongan</option><option value="caribe">Caribe: turquesa y dorado</option><option value="macondo">Macondo: morado y dorado</option><option value="arena">Arena: arena y terracota</option><option value="selva">Selva: verdes de la Sierra y dorado</option><option value="atardecer">Atardecer: coral y naranja</option><option value="coral">Coral: rosa coral y azul mar</option><option value="noche">Noche: azul noche y dorado</option><option value="cafetal">Cafetal: café y crema</option><option value="buganvilia">Buganvilia: fucsia y verde hoja</option><option value="bahia">Bahía: azul bahía y blanco</option><option value="tayrona">Tayrona: verde selva y arena</option><option value="blanco">Blanco: minimalista</option></select></div>
-        <div class="field"><label>Animación</label><select data-key="Animación"><option value="">Que me propongan</option><option value="marino">Marino: mantarrayas y peces</option><option value="tortugas">Tortugas marinas</option><option value="burbujas">Burbujas</option><option value="mariposas">Mariposas amarillas</option><option value="colibries">Colibríes</option><option value="aves">Aves en vuelo</option><option value="palmas">Hojas de palma</option><option value="flores">Pétalos de buganvilia</option><option value="luciernagas">Luciérnagas</option><option value="ninguno">Sin animación</option></select></div>
+      <div class="hint" style="margin-bottom:14px;">Elige cómo se ve y qué trae tu guía. Abajo ves una vista previa en vivo. Si no sabes, déjalo en "Que me propongan" y te sugerimos una combinación.</div>
+
+      <div class="pv" id="pv">
+        <div class="pv-fx" id="pv-fx"></div>
+        <div class="pv-eyebrow">Edificio Del Ventto · Santa Marta</div>
+        <div class="pv-title" id="pv-title">Apto 1218 Torre 1</div>
+        <div class="pv-sub" id="pv-sub">Así se vería la portada de tu guía</div>
       </div>
+
+      <div class="field">
+        <label>Colores</label>
+        <input type="hidden" data-key="Paleta de colores" id="pal-val">
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <div class="field">
+        <label>Animación de fondo</label>
+        <div class="hint">Lo que flota en la portada y detrás de la guía.</div>
+        <input type="hidden" data-key="Animación" id="mot-val">
+        <div class="chips" id="motions"></div>
+      </div>
+
+      <div class="field">
+        <label>Secciones de tu guía</label>
+        <div class="hint">Quita las que no quieras mostrar. Las demás vienen incluidas.</div>
+        <input type="hidden" data-key="Secciones a quitar" id="sec-val">
+        <div class="checks" id="sections"></div>
+      </div>
+      <div class="field"><label>¿Quieres agregar una sección propia?</label><div class="hint">Ej: cómo usar la TV, la lavadora, tus restaurantes favoritos, un mapa de cómo llegar.</div><textarea data-key="Secciones extra" placeholder="Ej. Una sección de cómo usar el Smart TV y Netflix"></textarea></div>
+      <div class="field"><label>Tus recomendaciones de la zona</label><div class="hint">Restaurantes, playas, planes o tiendas que te gusten. Una por línea. Ya incluimos las del edificio.</div><textarea data-key="Recomendaciones propias" placeholder="Ej. Restaurante La Brisa, el mejor pescado frito&#10;Playa Los Cocos, tranquila entre semana"></textarea></div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Idiomas de la guía</label>
+          <select data-key="Idiomas"><option value="">Español e inglés</option><option value="Solo español">Solo español</option></select>
+        </div>
+        <div class="field">
+          <label>Tipo de letra de los títulos</label>
+          <select data-key="Letra de títulos" id="font-val"><option value="">Elegante (como la 613)</option><option value="Moderna">Moderna</option><option value="Playera">Playera, más informal</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Mensaje de despedida</label><div class="hint">Lo último que lee el huésped en la guía.</div><input type="text" data-key="Mensaje de despedida" placeholder="Ej. Gracias por quedarte con nosotros, ¡vuelve pronto!"></div>
+      <div class="field"><label>Foto tuya o del equipo (opcional)</label><div class="hint">Si quieres que aparezca en la sección del anfitrión, súbela a la <a href="https://drive.google.com/drive/folders/1b60U2Mi_W7s8VwGmndiAJidf415Vmlmi" target="_blank" rel="noopener" style="color:var(--accent);">carpeta de Drive</a> con el nombre "anfitrion".</div></div>
     </div>
   </div>
 
@@ -342,6 +409,58 @@ function loadLocal(){
   try{data=JSON.parse(localStorage.getItem(STORE_KEY)||'null');}catch(e){}
   if(!data)return;
   fields().forEach(el=>{if(typeof data[el.dataset.key]==='string')el.value=data[el.dataset.key];});
+}
+
+// ---- personalization ----
+const PALETTES=[
+ ['','Que me propongan','linear-gradient(135deg,#ddd,#bbb)','','#DEB97A','#4AADA8','#7FCAC6'],
+ ['caribe','Caribe','linear-gradient(165deg,#0D4F4F 0%,#1E6B6B 30%,#2D9A94 55%,#4AADA8 75%,#C9A45A 100%)','','#DEB97A','#4AADA8','#7FCAC6'],
+ ['macondo','Macondo','linear-gradient(165deg,#3A1248 0%,#5E2370 38%,#8B3FA1 68%,#C0639B 88%,#E8927C 100%)','','#F2D58A','#F2D58A','#3A1248'],
+ ['arena','Arena','linear-gradient(165deg,#4A1F0E 0%,#7A3519 30%,#9C4A26 55%,#C2703F 75%,#E2B876 100%)','','#F0D4A3','#D98B5F','#F0C79A'],
+ ['selva','Selva','linear-gradient(165deg,#0F3024 0%,#1E4D38 30%,#2F6B4F 55%,#4E8F64 75%,#D4AF37 100%)','','#E8CF7E','#7DB38F','#C9E2B8'],
+ ['atardecer','Atardecer','linear-gradient(165deg,#2A0F2B 0%,#3B1438 28%,#5C1F4F 52%,#A23B5A 76%,#F59E5B 100%)','','#FFC79A','#FF8A65','#FFC79A'],
+ ['coral','Coral','linear-gradient(165deg,#0E3A4C 0%,#17566E 30%,#1F6E8C 55%,#4FA3B8 75%,#F4877A 100%)','','#FFC2B8','#FF9A8B','#9FD6E6'],
+ ['noche','Noche','linear-gradient(165deg,#0A1428 0%,#0F1D3A 30%,#1D3461 55%,#2C4A7A 78%,#D9B45A 100%)','','#EBD08F','#7FA3D9','#EBD08F'],
+ ['cafetal','Cafetal','linear-gradient(165deg,#24160A 0%,#36220F 30%,#563724 55%,#6F4A32 76%,#D9A86C 100%)','','#EBCB9F','#B98B65','#E8CDA8'],
+ ['buganvilia','Buganvilia','linear-gradient(165deg,#3A0A28 0%,#4C0E34 28%,#7E1856 52%,#A3216E 74%,#D1478F 88%,#8CC63F 100%)','','#BFE08A','#E25FA8','#BFE08A'],
+ ['bahia','Bahía','linear-gradient(165deg,#0C2E4D 0%,#174A7A 30%,#1F5F99 55%,#4F9BD0 78%,#A9DDF5 100%)','','#D6EFFA','#7CC4EA','#FFFFFF'],
+ ['tayrona','Tayrona','linear-gradient(165deg,#16240A 0%,#22340F 30%,#375218 55%,#4A6B1F 76%,#E3C48A 100%)','','#F0DDB4','#9CC46E','#F0DDB4'],
+ ['blanco','Blanco','linear-gradient(165deg,#1C1C1C 0%,#242424 35%,#2E2E2E 65%,#3A3A3A 85%,#2BB5AE 100%)','','#BFE9E6','#2BB5AE','#BFE9E6']
+];
+const MOTIONS=[['','Que me propongan'],['marino','Mantarrayas y peces'],['tortugas','Tortugas marinas'],['burbujas','Burbujas de mar'],['mariposas','Mariposas amarillas'],['colibries','Colibríes'],['aves','Aves'],['palmas','Hojas de palma'],['flores','Pétalos de buganvilia'],['luciernagas','Luciérnagas'],['ninguno','Sin animación']];
+const SECTIONS=['Clima en vivo','Mapa del edificio','Video del edificio y amenidades','Recomendaciones de la zona','WiFi con código QR','Instrucciones del aire','Reglas de la piscina','Ahorro de energía','Números de emergencia','Lista antes de salir','Reloj de cuenta regresiva al check-in'];
+const FONTS={'':"'Cormorant Garamond',Georgia,serif",'Moderna':"'Outfit',system-ui,sans-serif",'Playera':"'Pacifico',cursive"};
+const escA=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const palVal=document.getElementById('pal-val'),motVal=document.getElementById('mot-val'),secVal=document.getElementById('sec-val'),fontVal=document.getElementById('font-val');
+document.getElementById('swatches').innerHTML=PALETTES.map(p=>'<button type="button" class="sw" data-v="'+escA(p[0])+'"><i style="background:'+p[2]+'"></i><span>'+escA(p[1])+'</span></button>').join('');
+document.getElementById('motions').innerHTML=MOTIONS.map(m=>'<button type="button" class="chip" data-v="'+escA(m[0])+'">'+escA(m[1])+'</button>').join('');
+document.getElementById('sections').innerHTML=SECTIONS.map(x=>'<label><input type="checkbox" checked value="'+escA(x)+'">'+escA(x)+'</label>').join('');
+function setHidden(el,v){el.value=v;updateProgress();saveLocal();renderPreview();}
+document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)setHidden(palVal,b.dataset.v);});
+document.getElementById('motions').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setHidden(motVal,b.dataset.v);});
+document.getElementById('sections').addEventListener('change',()=>{setHidden(secVal,[...document.querySelectorAll('#sections input')].filter(c=>!c.checked).map(c=>c.value).join(', '));});
+fontVal.addEventListener('change',renderPreview);
+document.querySelector('[data-key="Nombre de la suite"]')?.addEventListener('input',renderPreview);
+document.querySelector('[data-key="Frase corta de portada"]')?.addEventListener('input',renderPreview);
+function renderPreview(){
+  const p=PALETTES.find(x=>x[0]===palVal.value)||PALETTES[1];
+  const pv=document.getElementById('pv');
+  pv.style.setProperty('--pv-grad',p[0]?p[2]:PALETTES[1][2]);
+  pv.style.setProperty('--pv-soft',(p[0]?p:PALETTES[1])[4]);
+  pv.style.setProperty('--pv-cr',(p[0]?p:PALETTES[1])[5]);
+  pv.style.setProperty('--pv-cr2',(p[0]?p:PALETTES[1])[6]);
+  pv.style.setProperty('--pv-font',FONTS[fontVal.value]||FONTS['']);
+  document.querySelectorAll('#swatches .sw').forEach(b=>b.classList.toggle('on',b.dataset.v===palVal.value));
+  document.querySelectorAll('#motions .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===motVal.value));
+  const off=secVal.value?secVal.value.split(', '):[];
+  document.querySelectorAll('#sections input').forEach(c=>{c.checked=!off.includes(c.value);});
+  const nm=(document.querySelector('[data-key="Nombre de la suite"]')?.value||'').trim();
+  const fr=(document.querySelector('[data-key="Frase corta de portada"]')?.value||'').trim();
+  document.getElementById('pv-title').textContent=nm||'Apto 1218 Torre 1';
+  document.getElementById('pv-sub').textContent=fr||'Así se vería la portada de tu guía';
+  const fx=document.getElementById('pv-fx');
+  const key=motVal.value||'marino';
+  if(window.GuideMotion&&fx.dataset.k!==key){fx.dataset.k=key;window.GuideMotion.play(fx,key);}
 }
 loadLocal();
 fields().forEach(el=>el.addEventListener('input',()=>{updateProgress();saveLocal();}));
@@ -418,6 +537,9 @@ async function submitForm(){
     flashStatus('No se pudo enviar. Intenta otra vez o usa WhatsApp.');
   }
 }
+window.addEventListener("load",renderPreview);
+renderPreview();
 </script>
+<script src="/_guide/assets/guide.js" onload="renderPreview()"></script>
 </body>
 </html>
